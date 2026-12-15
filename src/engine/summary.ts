@@ -6,6 +6,7 @@ import {
   peakFlowersPerRideDay,
   peakStepsPerDay,
   plannedForDay,
+  planLines,
   projectedLevels,
   segmentAt,
   type Plan,
@@ -23,6 +24,9 @@ import { MAX_STEPS_EVERY_DAY, MAX_STEPS_PER_DAY } from './goalCheck';
 import { timeCost, type TimeCost } from './timecost';
 import type { DayEntry, LevelState, LevelTable, Overrides, Profile, ReqFn, Requirement, ResolvedRates } from './types';
 import type { DayVerdict, ForecastWeights } from './weatherPlan';
+
+/** How many days back Home's recent strip looks, today included. */
+const RECENT_DAYS = 14;
 
 /** Above this the Home screen gives an honest heads-up. The same limit blocks such goals at setup. */
 export const IMPOSSIBLE_STEPS_PER_DAY = MAX_STEPS_PER_DAY;
@@ -146,7 +150,10 @@ export function computeDashboard({ table, overrides, profile, entries, seasonRat
   const goalLevel = Math.min(table.maxLevel, profile.goalLevel);
 
   const planStart = loggedToday ? addDaysKey(today, 1) : today;
-  const plan = buildPlan({ start: current, startKey: planStart, goalKey: profile.goalDate, goalLevel, seasonRates, req, ...days });
+  // The days themselves, laid out once for every plan here with this weather (today's, the last
+  // fortnight's for the recent days' targets, and from tomorrow once today is logged).
+  const lines = planLines(addDaysKey(today, -RECENT_DAYS), { seasonRates, ...days });
+  const plan = buildPlan({ start: current, startKey: planStart, goalKey: profile.goalDate, goalLevel, seasonRates, req, ...days, lines });
   // The yardstick for ahead/behind: the plan from setup, with the usual weather (not this fortnight's).
   const baseline = buildPlan({
     start: initialState(profile),
@@ -168,7 +175,7 @@ export function computeDashboard({ table, overrides, profile, entries, seasonRat
   let todayGoal = { steps: day0.steps, flowersIfRiding: flowersOn(day0) };
   if (loggedToday) {
     const prior = replayLog(profile, entries.filter((e) => e.date !== today), req, table.maxLevel).state;
-    const p0 = buildPlan({ start: prior, startKey: today, goalKey: profile.goalDate, goalLevel, seasonRates, req, ...days });
+    const p0 = buildPlan({ start: prior, startKey: today, goalKey: profile.goalDate, goalLevel, seasonRates, req, ...days, lines });
     const d = plannedForDay(p0, 0);
     todayGoal = { steps: d.steps, flowersIfRiding: flowersOn(d) };
   }
@@ -273,12 +280,12 @@ export function computeDashboard({ table, overrides, profile, entries, seasonRat
     recent: (() => {
       // Each logged day against its own target: the plan from where that day started.
       const before = new Map(replay.days.map((d) => [d.date, d] as const));
-      return recentDays(entries, today, 14).map(({ date, logged }) => {
+      return recentDays(entries, today, RECENT_DAYS).map(({ date, logged }) => {
         const day = before.get(date);
         if (!logged || !day) return { date, logged, hit: null, did: null };
         const e = day.entry;
         const did = planDifficulty({ steps: e.steps, flowers: e.flowers }, { steps: e.steps, flowers: e.flowers }, rates).level;
-        const p = buildPlan({ start: day.before, startKey: date, goalKey: profile.goalDate, goalLevel, seasonRates, req, ...days });
+        const p = buildPlan({ start: day.before, startKey: date, goalKey: profile.goalDate, goalLevel, seasonRates, req, ...days, lines });
         if (p.status !== 'ok') return { date, logged, hit: null, did };
         const want = plannedForDay(p, 0);
         // A whisker short (the rounding on screen) still counts.

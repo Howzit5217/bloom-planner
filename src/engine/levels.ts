@@ -149,6 +149,20 @@ export function stepsCarryInto(req: ReqFn, level: number): boolean {
   return !!r && r.stepsMode === 'lifetime';
 }
 
+/**
+ * True when steps start again from zero on reaching `level`: from level 100 on, as each level after
+ * it counts only its own steps (and at the top level, where nothing comes next).
+ */
+export function stepsStartOver(req: ReqFn, level: number): boolean {
+  return !stepsCarryInto(req, level + 1);
+}
+
+/** True when a level-up on the way from `from` to `goal` loses the steps past its need (one into level 100 or later). */
+export function stepsResetOnTheWay(req: ReqFn, from: number, goal: number): boolean {
+  for (let level = from + 1; level < goal; level++) if (stepsStartOver(req, level)) return true;
+  return false;
+}
+
 /** Lifetime steps needed to reach `level` (only meaningful for lifetime-mode levels). */
 export function cumulativeStepsTo(req: ReqFn, level: number): number {
   let sum = 0;

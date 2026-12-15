@@ -61,21 +61,19 @@ export type DayWeights = Record<DayKey, number>;
 const daysInMonth = (year: number, month: number) => (month === 1 ? (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : 28) : [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month]);
 
 /**
- * Prefix sums of daily weights (riding or walking) starting at `startKey`. The days are laid out
- * as far as they're asked about, not all at once: a plan's calendar runs ten years past its goal for
- * the rare projection that far, and laying out all of it, for every plan a dashboard makes, took
- * opening the app seconds on a phone. What any day comes to is the same either way.
+ * The days from `startKey` on, each with its weight (riding or walking: its month's, or the
+ * forecast's for the days it covers) and its share from the week's rhythm, laid out as far as
+ * they're asked about. Plans starting on different days can share one: a dashboard makes over a
+ * dozen plans on the same days, and each laying them out again was most of its work.
  */
-export class RideCalendar {
+export class DayLine {
   readonly startKey: DayKey;
-  /** The days it covers; past them, the average day. */
-  private readonly n: number;
-  private readonly rates: number[] = [];
-  private readonly prefix: number[] = [0];
+  /** Each day's weight, the rhythm's share included. */
+  readonly rates: number[] = [];
   /** Each day's share from the week's rhythm (1 when the days don't vary). */
-  private readonly shares: number[] = [];
+  readonly shares: number[] = [];
   private readonly seasonRates: number[];
-  /** The forecast's few days, by their place in the calendar. */
+  /** The forecast's few days, by their place in the line. */
   private readonly byDay: Array<number | undefined> = [];
   private readonly rhythm?: (d: Date) => number;
   private readonly parts?: Rhythm['of'];
@@ -90,9 +88,8 @@ export class RideCalendar {
    * `rhythm` scales each day by the week's rhythm (easy days less, the rest a little more), on top
    * of the weather's weight: a day's weight can then pass 1.
    */
-  constructor(startKey: DayKey, seasonRates: number[], days: number, overrides?: DayWeights, rhythm?: (d: Date) => number) {
+  constructor(startKey: DayKey, seasonRates: number[], overrides?: DayWeights, rhythm?: (d: Date) => number) {
     this.startKey = startKey;
-    this.n = Math.max(1, Math.ceil(days));
     this.seasonRates = seasonRates;
     this.rhythm = rhythm;
     this.parts = (rhythm as Rhythm | undefined)?.of;
@@ -102,7 +99,7 @@ export class RideCalendar {
     if (overrides) {
       for (const k of Object.keys(overrides)) {
         const i = daysBetween(startKey, k);
-        if (i >= 0 && i < this.n) this.byDay[i] = overrides[k];
+        if (i >= 0) this.byDay[i] = overrides[k];
       }
     }
     const first = fromKey(startKey);
@@ -113,16 +110,13 @@ export class RideCalendar {
     this.monthDays = daysInMonth(this.year, this.month);
   }
 
-  /** Lays the days out up to day `k` (exclusive), at most all of them. */
-  private grow(k: number) {
-    const to = Math.min(this.n, k);
-    const { rates, prefix, shares, byDay, seasonRates, rhythm, parts } = this;
-    for (let i = rates.length; i < to; i++) {
+  /** Lays the days out up to day `k` (exclusive). */
+  grow(k: number) {
+    const { rates, shares, byDay, seasonRates, rhythm, parts } = this;
+    for (let i = rates.length; i < k; i++) {
       const share = rhythm ? Math.max(0, parts ? parts(this.year, this.month, this.day, this.weekday) : rhythm(new Date(this.year, this.month, this.day))) : 1;
-      const r = Math.min(1, Math.max(0, byDay[i] ?? seasonRates[this.month] ?? 1)) * share;
       shares.push(share);
-      rates.push(r);
-      prefix.push(prefix[i] + r);
+      rates.push(Math.min(1, Math.max(0, byDay[i] ?? seasonRates[this.month] ?? 1)) * share);
       // On to the next calendar day.
       this.weekday = this.weekday === 6 ? 0 : this.weekday + 1;
       if (++this.day > this.monthDays) {
@@ -133,6 +127,51 @@ export class RideCalendar {
         }
         this.monthDays = daysInMonth(this.year, this.month);
       }
+    }
+  }
+}
+
+/**
+ * Prefix sums of daily weights (riding or walking) starting at `startKey`. The days are laid out
+ * as far as they're asked about, not all at once: a plan's calendar runs ten years past its goal for
+ * the rare projection that far, and laying out all of it, for every plan a dashboard makes, took
+ * opening the app seconds on a phone. What any day comes to is the same either way.
+ */
+export class RideCalendar {
+  readonly startKey: DayKey;
+  /** The days it covers; past them, the average day. */
+  private readonly n: number;
+  private readonly rates: number[] = [];
+  private readonly prefix: number[] = [0];
+  private readonly shares: number[] = [];
+  /** Where its days come from, and its first day's place there. */
+  private readonly line: DayLine;
+  private readonly offset: number;
+
+  /**
+   * `rhythm` scales each day by the week's rhythm (easy days less, the rest a little more), on top
+   * of the weather's weight: a day's weight can then pass 1. `line`: days already laid out with the
+   * same weights and rhythm, from this calendar's first day or before, to read from instead.
+   */
+  constructor(startKey: DayKey, seasonRates: number[], days: number, overrides?: DayWeights, rhythm?: (d: Date) => number, line?: DayLine) {
+    this.startKey = startKey;
+    this.n = Math.max(1, Math.ceil(days));
+    const at = line ? daysBetween(line.startKey, startKey) : -1;
+    this.line = line && at >= 0 ? line : new DayLine(startKey, seasonRates, overrides, rhythm);
+    this.offset = line && at >= 0 ? at : 0;
+  }
+
+  /** Lays the days out up to day `k` (exclusive), at most all of them. */
+  private grow(k: number) {
+    const to = Math.min(this.n, k);
+    const { rates, prefix, shares, line, offset } = this;
+    if (rates.length >= to) return;
+    line.grow(offset + to);
+    for (let i = rates.length; i < to; i++) {
+      const r = line.rates[offset + i];
+      shares.push(line.shares[offset + i]);
+      rates.push(r);
+      prefix.push(prefix[i] + r);
     }
   }
 
@@ -318,17 +357,33 @@ export interface PlanInput {
   walkDays?: DayWeights;
   /** The week's rhythm (rhythm.ts): easy days ask less, the rest a little more. */
   rhythm?: (d: Date) => number;
+  /** Days already laid out with these same weights and rhythm (planLines), shared between plans. */
+  lines?: PlanLines;
 }
 
 const EVERY_DAY = new Array(12).fill(1);
 
+/** The flower days and the walking days, laid out once for several plans with the same weights. */
+export interface PlanLines {
+  flower: DayLine;
+  walk: DayLine;
+}
+
+/**
+ * Days from `startKey` on for plans built with these weights and rhythm (each plan starting then or
+ * later), so the plans share them instead of each laying them out again.
+ */
+export function planLines(startKey: DayKey, w: Pick<PlanInput, 'seasonRates' | 'walkRates' | 'flowerDays' | 'walkDays' | 'rhythm'>): PlanLines {
+  return { flower: new DayLine(startKey, w.seasonRates, w.flowerDays, w.rhythm), walk: new DayLine(startKey, w.walkRates ?? EVERY_DAY, w.walkDays, w.rhythm) };
+}
+
 /** §7.3 + §7.5: required paces and the projected path to the goal. */
-export function buildPlan({ start, startKey, goalKey, goalLevel, seasonRates, req, walkRates, flowerDays, walkDays, rhythm }: PlanInput): Plan {
+export function buildPlan({ start, startKey, goalKey, goalLevel, seasonRates, req, walkRates, flowerDays, walkDays, rhythm, lines }: PlanInput): Plan {
   const calendarDays = daysBetween(startKey, goalKey) + 1;
   const remaining = remainingWork(start, goalLevel, req);
   const horizon = Math.max(1, calendarDays) + 3660;
-  const cal = new RideCalendar(startKey, seasonRates, horizon, flowerDays, rhythm);
-  const walk = new RideCalendar(startKey, walkRates ?? EVERY_DAY, horizon, walkDays, rhythm);
+  const cal = new RideCalendar(startKey, seasonRates, horizon, flowerDays, rhythm, lines?.flower);
+  const walk = new RideCalendar(startKey, walkRates ?? EVERY_DAY, horizon, walkDays, rhythm, lines?.walk);
   const ride = calendarDays > 0 ? cal.W(calendarDays) : 0;
   const walkable = calendarDays > 0 ? walk.W(calendarDays) : 0;
   const base: Omit<Plan, 'status' | 'segments' | 'endT' | 'scale' | 'stepsCap' | 'flowersCap' | 'avgStepsPerDay' | 'avgFlowersPerRideDay'> = {

@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { daysBetween, fromKey } from '@/engine/dates';
+import { stepsResetOnTheWay } from '@/engine/levels';
 import { isEasyDay } from '@/engine/rhythm';
 import { fmt, fmtDate, fmtHours, fmtShort, fmtWeekday, roundNice } from '@/engine/format';
 import type { Dashboard } from '@/engine/summary';
@@ -214,7 +215,7 @@ export function PaceCard({ dash }: { dash: Dashboard }) {
   const active = dash.phase === 'active' && dash.plan.status === 'ok';
   const note = [
     dash.pace.scale > 1.02
-      ? dash.current.level >= 100
+      ? stepsResetOnTheWay(dash.req, dash.current.level, dash.goal.level)
         ? t('Includes about {pct}% extra, because unused steps and flowers reset at each level-up.', { pct: Math.round((dash.pace.scale - 1) * 100) })
         : t('Includes about {pct}% extra, because unused flowers reset at each level-up.', { pct: Math.round((dash.pace.scale - 1) * 100) })
       : null,

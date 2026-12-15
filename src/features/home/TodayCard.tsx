@@ -10,6 +10,7 @@ import { addDaysKey, fromKey, type DayKey } from '@/engine/dates';
 import { isEasyDay } from '@/engine/rhythm';
 import { fmt, fmtLongDay, roundNice } from '@/engine/format';
 import { doneFromToGo, looksLikeLevelUp, missedDay, rebalanceNext, stateBefore, toGoAtDayEnd } from '@/engine/leftLog';
+import { stepsStartOver } from '@/engine/levels';
 import { questOf } from '@/engine/quest';
 import type { Dashboard } from '@/engine/summary';
 import type { DayEntry, OutMode } from '@/engine/types';
@@ -330,7 +331,7 @@ function DayCard({ dash, date, levelUpRequest, onPickDay, bare, onSaved }: Props
             <View style={{ gap: 8 }}>
               <Stepper label={t('New level')} value={newLevel} min={Math.min(maxLevel, baseLevel + 1)} max={maxLevel} onChange={setNewLevel} size={56} />
               <T v="caption" soft center>
-                {newLevel > 100 ? t('Flowers start again from zero for the new level, and so do steps.') : t('Flowers start again from zero for the new level.')}
+                {stepsStartOver(dash.req, newLevel) ? t('Flowers start again from zero for the new level, and so do steps.') : t('Flowers start again from zero for the new level.')}
               </T>
             </View>
           </Reveal>

@@ -1,5 +1,5 @@
 import { addDaysKey, daysBetween, type DayKey } from './dates';
-import { checkGoal, beyondReason, MAX_STEPS_EVERY_DAY, type GoalCheck, type GoalCheckInput } from './goalCheck';
+import { checkGoal, beyondReason, withSharedDays, MAX_STEPS_EVERY_DAY, type GoalCheck, type GoalCheckInput } from './goalCheck';
 import { peakFlowersPerRideDay, peakStepsPerDay, type Plan } from './plan';
 import { timeCost } from './timecost';
 import type { ResolvedRates } from './types';
@@ -97,7 +97,8 @@ export interface MoreChallenge {
  * higher level by the same date), each as far as a comfortably steady plan goes. Sooner and higher
  * only ever get harder, so a binary search finds each.
  */
-export function moreChallenge(input: GoalCheckInput, rates: DifficultyRates, maxLevel: number): MoreChallenge {
+export function moreChallenge(given: GoalCheckInput, rates: DifficultyRates, maxLevel: number): MoreChallenge {
+  const input = withSharedDays(given);
   const fits = (c: GoalCheck) => c.ok && (c.plan?.status !== 'ok' || difficultyOfPlan(c.plan, rates).steps <= CHALLENGE_STEPS);
 
   let date: DayKey | null = null;
