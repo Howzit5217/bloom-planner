@@ -77,7 +77,11 @@ function Pill({ icon, text, tint }: { icon: IconName; text: string; tint?: strin
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.card, borderRadius: 999, paddingHorizontal: 14, minHeight: 40, ...shadow(`0px 4px 12px 0px ${c.shadow}`) }}>
       <Icon name={icon} size={18} color={tint ?? c.leafDeep} />
-      <T v="smallBold">{text}</T>
+      {/* One line, held together: at some screen zoom and text sizes Android drew the pill's text a
+          hair wider than it measured, and its last word ("15" of "Tue, Dec 15") went missing. */}
+      <T v="smallBold" numberOfLines={1}>
+        {text.replace(/ /g, '\u00a0')}
+      </T>
     </View>
   );
 }

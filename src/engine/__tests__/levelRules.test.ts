@@ -118,3 +118,50 @@ describe('the plan follows the same rules', () => {
     for (const s of plan.segments) expect(s.startFlowers).toBe(0);
   });
 });
+
+// A real level 110 profile as the game showed it: "Walk 479,200 steps, 80,125 to go" and
+// "Plant 294,900 flowers, 39,150 to go".
+describe('a level 110 profile from the game', () => {
+  const before = { level: 110, steps: 0, flowers: 0 };
+  const at110 = {
+    level: 110,
+    steps: doneFromToGo(before, 110, 'steps', 80_125, req),
+    flowers: doneFromToGo(before, 110, 'flowers', 39_150, req),
+  };
+
+  it('reads the same need and the same progress as the game', () => {
+    expect(need(111)).toMatchObject({ steps: 479_200, flowers: 294_900 });
+    expect(at110).toEqual({ level: 110, steps: 399_075, flowers: 255_750 });
+    // Home's rings: 83% and 86%.
+    expect(Math.floor((at110.steps / 479_200) * 100)).toBe(83);
+    expect(Math.floor((at110.flowers / 294_900) * 100)).toBe(86);
+    const w = remainingWork(at110, 111, req);
+    expect([w.steps, w.flowers]).toEqual([80_125, 39_150]);
+  });
+
+  it('steps walked before the level-up are lost; flowers too', () => {
+    // 100,000 steps and the last 39,150 flowers, both done at the end of the day: 19,875 steps too many.
+    const r = applyActivity(at110, 100_000, 39_150, req, 112);
+    expect(r.state).toEqual({ level: 111, steps: 0, flowers: 0 });
+    expect(r.wastedSteps).toBe(19_875);
+  });
+
+  it('what is done after the level-up counts toward level 112', () => {
+    // Day 1: the flowers are done, the steps are not. Extra flowers before the level-up don't count.
+    const day1 = applyActivity(at110, 40_000, 40_150, req, 112);
+    expect(day1.state).toEqual({ level: 110, steps: 439_075, flowers: 295_900 });
+    // Day 2: 50,000 steps. Level 111 comes 40,125 steps in, and the other 9,875 are toward 112.
+    const day2 = applyActivity(day1.state, 50_000, 0, req, 112);
+    expect(day2.state.level).toBe(111);
+    expect(day2.state.steps).toBeCloseTo(9_875);
+    expect(day2.wastedSteps).toBeCloseTo(0);
+  });
+
+  it("level 112's whole need is still ahead after reaching 111", () => {
+    const w = remainingWork(at110, 112, req);
+    expect(w.levels.map((l) => [l.steps, l.flowers])).toEqual([
+      [80_125, 39_150],
+      [need(112).steps, need(112).flowers],
+    ]);
+  });
+});
