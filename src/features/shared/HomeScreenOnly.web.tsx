@@ -18,7 +18,8 @@ interface InstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-const SITE = 'https://howzit5217.github.io/bloom-planner/';
+/** Bloom Planner's page on howzitstudio.com, at its download section. */
+const SITE = 'https://howzitstudio.com/apps/bloom-planner/#get';
 const ICON = `${process.env.EXPO_BASE_URL ?? ''}/apple-touch-icon.png`;
 
 /** Opened from its own icon (home screen, dock or installed app window), not a browser tab. */

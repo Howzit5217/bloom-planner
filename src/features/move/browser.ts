@@ -10,7 +10,7 @@ const NEW_HOST = 'howzitstudio.com';
 const NEW_ORIGIN = `https://${NEW_HOST}`;
 const BASE = process.env.EXPO_BASE_URL ?? '';
 /** On once howzitstudio.com serves the app: until then the old address carries on as before. */
-const MOVE_LIVE = false;
+const MOVE_LIVE = true;
 /** The new address takes a log carried in its link after this. */
 export const CARRIED = '#move=';
 

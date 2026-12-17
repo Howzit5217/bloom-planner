@@ -21,7 +21,7 @@ grades every goal with a flower: white for an easy plan, then yellow, red, and b
 
 ## Download
 
-**Download page: https://howzit5217.github.io/bloom-planner/**
+**Download page: https://howzitstudio.com/apps/bloom-planner/**
 
 ### Android
 
@@ -42,7 +42,7 @@ without reinstalling.
 The same app runs on the web, with nothing to download. It runs only from the home screen (or as
 an installed app on a computer); in a browser tab it shows how to add it:
 
-1. Open **https://howzit5217.github.io/bloom-planner/app/** in **Chrome** on Android or **Safari** on
+1. Open **https://howzitstudio.com/bloom-planner/app/** in **Chrome** on Android or **Safari** on
    iPhone. A link opened inside another app (a message, an email) shows that app's built-in browser,
    which has no Add to Home Screen; on Android the download page's Web App button opens Chrome itself.
 2. iPhone: tap **Share**, then **Add to Home Screen**. Computer: **Install** (Chrome, Edge) or
@@ -52,6 +52,12 @@ an installed app on a computer); in a browser tab it shows how to add it:
 Only from the icon, so the log lives in one place (Safari keeps a home-screen app's data apart from
 the browser's). Everything works except evening reminders, which only the Android app can send.
 `npx expo start` (development) skips the home-screen check.
+
+**Moved from howzit5217.github.io:** the web app used to live at
+https://howzit5217.github.io/bloom-planner/app/. Open the old icon and tap **Move Your Log** on Home: it
+copies the log and opens the new address. On iPhone, add the new address to the Home Screen, open it
+from its icon and tap **Bring Your Log** on its first page to paste the log in. The old address shows the
+same build and stays up, so an old icon keeps working until its log has moved.
 
 ## How the math works
 

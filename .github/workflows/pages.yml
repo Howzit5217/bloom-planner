@@ -1,6 +1,7 @@
 name: Website and web app
 
-# Publishes https://howzit5217.github.io/bloom-planner/ on every push to main:
+# Publishes https://howzit5217.github.io/bloom-planner/ on every push to main (howzitstudio.com shows
+# the same /app/ build at https://howzitstudio.com/bloom-planner/app/, where people use it now):
 #   /          the download page (docs/)
 #   /app/      the app itself, built for the web: how iPhones (and computers) use Bloom Planner.
 #              Open it in Safari and Add to Home Screen; it runs full screen with its own icon.
