@@ -5,7 +5,8 @@ import type { DayEntry, LevelOverride, Overrides, SeasonRate } from '@/engine/ty
  * browser's local storage. SQLite in the browser needs headers GitHub Pages can't send, and the
  * data here is small. Safari keeps a home-screen web app's storage for as long as it's installed.
  */
-const PREFIX = 'bloom-planner:';
+/** Every name here starts with this, so other apps at the same address (howzitstudio.com has several) keep theirs. */
+export const PREFIX = 'bloom-planner:';
 const K = { entries: `${PREFIX}entries`, overrides: `${PREFIX}overrides`, seasons: `${PREFIX}seasons`, kv: (key: string) => `${PREFIX}kv:${key}` };
 
 // Ask the browser to keep this data rather than clear it under storage pressure.

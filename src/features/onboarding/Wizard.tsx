@@ -41,6 +41,7 @@ import { PetalBurst } from '@/ui/skia/PetalBurst';
 import { Ring } from '@/ui/skia/Ring';
 import { FlowerSprigs } from '@/ui/skia/FlowerSprigs';
 import { FlowerSteps } from '@/ui/skia/FlowerSteps';
+import { BringLogButton } from '@/features/move/Move';
 import { Segmented } from '@/ui/Segmented';
 import { Stepper } from '@/ui/Stepper';
 import { Toggle } from '@/ui/Toggle';
@@ -290,6 +291,8 @@ export function Wizard() {
                   {t("Enter your level and goal. Each day shows whether you're on pace and exactly what it takes.")}
                 </T>
               </Animated.View>
+              {/* The web app at its new address: the log from the old one, pasted in. */}
+              <BringLogButton />
             </View>
           </View>
         );

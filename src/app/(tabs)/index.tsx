@@ -9,6 +9,7 @@ import { HomeHeader, MilestoneCard, PaceCard, RingsCard, showsMilestoneCard, sho
 import { CustomGoalCard, NewGoalCard, showsCustomGoal, showsNewGoal } from '@/features/home/NewGoal';
 import { keptExtremeKey } from '@/features/shared/Difficulty';
 import { MissedDaySheet } from '@/features/home/MissedDaySheet';
+import { useMoveBanner } from '@/features/move/Move';
 import { TodayCard } from '@/features/home/TodayCard';
 import { runUpdateCheck, scheduleNotifications } from '@/hooks/useLifecycle';
 import { updateLabel } from '@/features/shared/UpdatePrompt';
@@ -42,6 +43,8 @@ export default function Home() {
     done?.();
   };
   const install = useUpdateInstall();
+  // The web app at its old address: it has moved, and the log can go with it.
+  const moveBanner = useMoveBanner();
   // The meadow grows fuller with the level reached.
   const level = dash?.current.level ?? null;
   const maxLevel = useApp((s) => s.table.maxLevel);
@@ -60,6 +63,7 @@ export default function Home() {
   const observedKey = `observed-${Math.floor(obs.loggedDays / 7)}`;
 
   const banners: Array<{ key: string; node: React.ReactNode }> = [];
+  if (moveBanner) banners.push({ key: 'move', node: moveBanner });
   if (showUpdate)
     banners.push({
       key: 'update',
