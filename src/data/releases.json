@@ -1,0 +1,682 @@
+[
+  {
+    "version": "1.10.2",
+    "date": "2026-12-23",
+    "changes": [
+      {
+        "title": "Cleaner App Icon",
+        "text": "The yellow stars around the red flower are gone."
+      }
+    ]
+  },
+  {
+    "version": "1.10.1",
+    "date": "2026-12-15",
+    "changes": [
+      {
+        "title": "Date on Home",
+        "text": "The day number at the top of Home no longer goes missing on some phones' screen zoom and text sizes."
+      },
+      {
+        "title": "Level checks",
+        "text": "More tests run real level 110 numbers through the level rules, matching the game's carry-over at and after level 100."
+      }
+    ]
+  },
+  {
+    "version": "1.10.0",
+    "date": "2026-12-15",
+    "changes": [
+      {
+        "title": "Level 100 and Up",
+        "text": "The notes on leveling up now match the game: from level 100 on extra steps don't carry over, and flowers never do."
+      },
+      {
+        "title": "Faster Plans",
+        "text": "Home and the goal screens work out your plan about three times faster."
+      }
+    ]
+  },
+  {
+    "version": "1.9.7",
+    "date": "2026-11-25",
+    "changes": [
+      {
+        "title": "Faster Opening",
+        "text": "The app opens much sooner, most of all with a long log."
+      },
+      {
+        "title": "No More Closing on Scroll",
+        "text": "Scrolling down Home right after opening no longer closes the app."
+      }
+    ]
+  },
+  {
+    "version": "1.9.6",
+    "date": "2026-11-13",
+    "changes": [
+      {
+        "title": "Delete Screenshot",
+        "text": "Once a screenshot is read, one tap deletes it from your pictures (Android asks first)."
+      }
+    ]
+  },
+  {
+    "version": "1.9.5",
+    "date": "2026-11-11",
+    "changes": [
+      {
+        "title": "Steady Rulers",
+        "text": "The level rulers keep working slide after slide, and the number keeps up with the needle."
+      }
+    ]
+  },
+  {
+    "version": "1.9.4",
+    "date": "2026-11-11",
+    "changes": [
+      {
+        "title": "Steady Start",
+        "text": "The app no longer crashes now and then when it opens or comes back."
+      },
+      {
+        "title": "Lighter on Memory",
+        "text": "Far less memory used, most of all when the sky catches up after time away."
+      },
+      {
+        "title": "Steady Target",
+        "text": "Today's target holds all day instead of shifting with each new forecast."
+      }
+    ]
+  },
+  {
+    "version": "1.9.3",
+    "date": "2026-11-09",
+    "changes": [
+      {
+        "title": "Reading Flower",
+        "text": "While a screenshot is read, a flower grows a petal for each step it finishes."
+      },
+      {
+        "title": "Petal Burst",
+        "text": "Logging a day sends up tumbling petals and little flowers that open as they fly."
+      }
+    ]
+  },
+  {
+    "version": "1.9.2",
+    "date": "2026-11-07",
+    "changes": [
+      {
+        "title": "Steady Background",
+        "text": "Home's sky and field move evenly as you scroll, with no jump when you let go."
+      },
+      {
+        "title": "Smoother Tabs",
+        "text": "Pages slide and cross-fade in, ready on the first visit, and the highlight glides across the tab bar."
+      },
+      {
+        "title": "Gentle Catch-Up",
+        "text": "Back in the app, the sky eases through the time you were away, slowly after a short break."
+      },
+      {
+        "title": "Page Tops",
+        "text": "Progress, Levels and Settings share one sky that stays put between them, and its flowers sway in the wind."
+      },
+      {
+        "title": "Flat Clouds",
+        "text": "The clouds are simple, flat shapes that match the rest of the app."
+      },
+      {
+        "title": "Matching Reminders",
+        "text": "The evening reminder names the same target as the Today card."
+      }
+    ]
+  },
+  {
+    "version": "1.9.1",
+    "date": "2026-11-07",
+    "changes": [
+      {
+        "title": "Screenshots From Pikmin Bloom",
+        "text": "The screenshot taken after Open Pikmin Bloom is read just like a picked one."
+      },
+      {
+        "title": "Restyled Notifications",
+        "text": "Each kind has its own color, label and channel, and the check-in says the day's target."
+      },
+      {
+        "title": "Follow Your Location First",
+        "text": "It sits at the top of Where You Play and hides the place picker while it's on."
+      },
+      {
+        "title": "Cartoon Clouds",
+        "text": "The flat, puffy clouds are back."
+      },
+      {
+        "title": "Weeks Start on Monday",
+        "text": "Every calendar starts its weeks on Monday."
+      },
+      {
+        "title": "Just the Flower",
+        "text": "The opening flower has no sparkles around it."
+      },
+      {
+        "title": "Steadier Flowers",
+        "text": "Flowers coming in as Home scrolls lean toward you less."
+      }
+    ]
+  },
+  {
+    "version": "1.9.0",
+    "date": "2026-11-07",
+    "changes": [
+      {
+        "title": "Smooth Scrolling",
+        "text": "Home's scene does far less work each frame and Android no longer blurs every shadow again each frame, so scrolling keeps up with the screen."
+      },
+      {
+        "title": "Missed Days",
+        "text": "Opening the app after a day with nothing logged asks for it, a reminder comes at 8 AM, and Been Out Today Already keeps today's walking out of it."
+      },
+      {
+        "title": "Open Pikmin Bloom",
+        "text": "Opens the game; take a screenshot of your profile there, come back, and it's read with no picking."
+      },
+      {
+        "title": "Bad Weather Days",
+        "text": "Really bad weather asks far fewer steps unless indoor walking is on, and the worst days ask for no flowers."
+      },
+      {
+        "title": "A Livelier Camera",
+        "text": "Stars across the whole sky, the far field softly out of focus as the camera looks down, and petals or fireflies drifting by."
+      },
+      {
+        "title": "Scroll Bars",
+        "text": "Always the right length, and caught only while they show."
+      },
+      {
+        "title": "Faster Web App",
+        "text": "Opens and changes pages faster."
+      }
+    ]
+  },
+  {
+    "version": "1.8.2",
+    "date": "2026-11-06",
+    "changes": [
+      {
+        "title": "Real Clouds",
+        "text": "Every cloud is a heaped cumulus with a soft grey base, from tiny to huge, and never the same twice."
+      },
+      {
+        "title": "The Real Night Sky",
+        "text": "The stars where they really are for your place, date and time, fewer under a city's glow, and the Milky Way under a dark sky."
+      },
+      {
+        "title": "Fog, Storms and Wind",
+        "text": "Drifting fog banks, lightning, hail, and wind that speeds the clouds and sways the flowers."
+      },
+      {
+        "title": "Smoother Scrolling",
+        "text": "Pages scroll more smoothly, and Home pulls down to refresh even from the steps box."
+      }
+    ]
+  },
+  {
+    "version": "1.8.1",
+    "date": "2026-11-06",
+    "changes": [
+      {
+        "title": "A Truer Sky",
+        "text": "The sun and moon on their real paths, the moon in its real phase, real twilight and no line along the horizon."
+      },
+      {
+        "title": "Weather in Every Strength",
+        "text": "Light to heavy rain and snow, snow that turns the ground white, and severe weather warnings that lighten that day's plan."
+      },
+      {
+        "title": "Follow Your Location",
+        "text": "The sky, forecast and alerts can follow your phone while the app is open."
+      },
+      {
+        "title": "Tidier Pages",
+        "text": "Clouds that never repeat, a Level Timeline that grows, clearer numbers on Home and better name reading in screenshots."
+      }
+    ]
+  },
+  {
+    "version": "1.8.0",
+    "date": "2026-11-06",
+    "changes": [
+      {
+        "title": "Weather alerts",
+        "text": "A morning forecast, high-UV sunscreen warnings, a heads-up an hour before rain, and the evening before storms, snow, heat or cold (Settings > Weather Alerts)."
+      },
+      {
+        "text": "A bright sun that follows its real path through the seasons, always there behind the clouds, with softer, more natural clouds and ground that turns gold in fall."
+      },
+      {
+        "text": "Rulers follow your finger on every drag, and a goal's difficulty no longer changes a moment after you pick it."
+      },
+      {
+        "text": "Banners fold away when dismissed, the sky catches up smoothly when you come back, and notifications work in the web app while it's open."
+      }
+    ]
+  },
+  {
+    "version": "1.7.2",
+    "date": "2026-11-06",
+    "changes": [
+      {
+        "text": "Home shows the sky again when you come back to it, instead of the field until you scroll."
+      },
+      {
+        "text": "The ruler, time wheel and keyboard scrolling keep the same speed whatever your phone's animation settings."
+      },
+      {
+        "text": "Changing your phone's display size (Minimum width) no longer leaves drawings cut off."
+      },
+      {
+        "text": "Setup's flowers no longer cover the buttons or words on small or resized screens."
+      }
+    ]
+  },
+  {
+    "version": "1.7.1",
+    "date": "2026-11-06",
+    "changes": [
+      {
+        "text": "Rain in the forecast now makes that day's walking target lighter, and the other days make up the difference, so you can still hit what you need."
+      },
+      {
+        "text": "Streak flowers show the days you hit your target in your plan's color, and other days in the color of how big they were."
+      },
+      {
+        "text": "Levels 131 to 150 are listed, greyed out, with a guess at their steps and flowers, and Level 150 gets its green badge."
+      },
+      {
+        "text": "Your current level's goals keep their colors on the Levels page."
+      }
+    ]
+  },
+  {
+    "version": "1.7.0",
+    "date": "2026-11-06",
+    "changes": [
+      {
+        "text": "Rulers keep up as you slide and stop right where you let go, and the + and − buttons are gone."
+      },
+      {
+        "text": "Goals past what's realistic show a purple EXTREME plan, and can be kept anyway after \"Are you sure?\", unless they'd need over 120,000 steps every day."
+      },
+      {
+        "text": "Really easy goals suggest finishing sooner or aiming higher, or can be kept as they are."
+      },
+      {
+        "text": "Plans grade by an average day's steps (white under 6,000, purple from 50,000), and Home says when falling behind or getting ahead changed it."
+      },
+      {
+        "text": "Level numbers sit properly centered, the too-cold limit goes down to -10°F, and the bloom flower has no sparkles."
+      }
+    ]
+  },
+  {
+    "version": "1.6.2",
+    "date": "2026-11-05",
+    "changes": [
+      {
+        "text": "Updating in the app shows its progress, and a stalled download offers to try again."
+      },
+      {
+        "text": "After the download, Install the update opens Android's installer again without downloading twice."
+      },
+      {
+        "text": "The installer waits until you're back in the app, so leaving during the download no longer stops it."
+      }
+    ]
+  },
+  {
+    "version": "1.6.1",
+    "date": "2026-11-05",
+    "changes": [
+      {
+        "text": "The app opens with everything already in place, no jump after it starts."
+      },
+      {
+        "text": "Clouds drift across the sky on Home, faster when it rains or storms."
+      },
+      {
+        "text": "Switching between Day and Night opens out from where you tap."
+      },
+      {
+        "text": "The Appearance icon is a sun by day and a moon by night."
+      }
+    ]
+  },
+  {
+    "version": "1.6.0",
+    "date": "2026-11-05",
+    "changes": [
+      {
+        "text": "Level badges in the game's colors: bronze, silver, gold, and red in a gold rim from 130."
+      },
+      {
+        "title": "Home",
+        "text": "Your plan's flower blooms behind the level badge, and the goal shows the level you're going for."
+      },
+      {
+        "text": "Pull down on Home to refresh: it follows your finger and holds open while it refreshes."
+      },
+      {
+        "text": "Smoother scrolling over the meadow, and no line along the top of the sky."
+      },
+      {
+        "text": "The box you're typing in moves up above the keyboard."
+      },
+      {
+        "title": "Rulers",
+        "text": "Tap a spot to jump there, use - and + (hold to keep going), and feel a firmer tick every ten levels."
+      },
+      {
+        "text": "Toggles open their options smoothly instead of all at once."
+      },
+      {
+        "text": "Levels opens at your level; setup shows how hard the plan is only at the end."
+      }
+    ]
+  },
+  {
+    "version": "1.5.2",
+    "date": "2026-11-05",
+    "changes": [
+      {
+        "text": "Rulers stay where you slide them, instead of jumping back to an earlier number."
+      },
+      {
+        "text": "The number over a ruler keeps up as you slide, however quickly."
+      }
+    ]
+  },
+  {
+    "version": "1.5.1",
+    "date": "2026-11-05",
+    "changes": [
+      {
+        "text": "Rulers stop exactly on the line, however far you slide or flick them."
+      },
+      {
+        "text": "Rain and snow fall over the meadow on Home instead of hanging still."
+      },
+      {
+        "text": "At most two easy days a week."
+      },
+      {
+        "text": "Without a ride, the time card shows the walk outside for the flowers plus any extra walking for the steps."
+      },
+      {
+        "text": "Swipe a bottom sheet down by its handle to close it."
+      },
+      {
+        "text": "Appearance has a plain crescent moon icon."
+      },
+      {
+        "text": "Settings no longer has Your Data or Your Corrections: levels always use the game's own numbers."
+      }
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "date": "2026-11-05",
+    "changes": [
+      {
+        "text": "Rolling numbers turn like an odometer: going up, 9 to 0 is one step forward, and going down, 0 to 9 is one step back, with the same bounce."
+      },
+      {
+        "text": "The update popup also comes up while the app stays open on the screen (checked once an hour), not only when you open it."
+      },
+      {
+        "title": "Setup",
+        "text": "The flowers that lean in from the sides have fuller heads on the same stems."
+      },
+      {
+        "title": "Setup",
+        "text": "The steps and flowers per hour fields keep their unit inside the box."
+      },
+      {
+        "title": "Setup",
+        "text": "\"Yes, Indoors Too\" and \"No, Only Outside\" sit centered beside their icons."
+      }
+    ]
+  },
+  {
+    "version": "1.4.3",
+    "date": "2026-11-05",
+    "changes": [
+      {
+        "title": "Setup",
+        "text": "The flowers stay put when the keyboard opens, instead of jumping up and disappearing."
+      },
+      {
+        "title": "Setup",
+        "text": "\"Already been out today?\" only shows when you log the step count, where it matters."
+      }
+    ]
+  },
+  {
+    "version": "1.4.2",
+    "date": "2026-11-05",
+    "changes": [
+      {
+        "text": "Pull down to refresh shows just the sprouting flower, no spinner circle."
+      },
+      {
+        "text": "A light tick when you've pulled far enough to refresh."
+      },
+      {
+        "text": "Screen readers can refresh Home from its actions."
+      },
+      {
+        "text": "The meadow redraws less often, for smoother scrolling."
+      },
+      {
+        "title": "Setup",
+        "text": "Tutorial levels start with logging the step count."
+      }
+    ]
+  },
+  {
+    "version": "1.4.1",
+    "date": "2026-11-05",
+    "changes": [
+      {
+        "title": "Home through a camera",
+        "text": "The sky fills the top half, and scrolling tilts down to the flower field, where the nearby flowers sway."
+      },
+      {
+        "text": "A popup when a new version is out: Update now downloads it and opens the installer."
+      },
+      {
+        "title": "Lighter days",
+        "text": "Easy days ask for less and the others a little more, so the week adds up the same."
+      },
+      {
+        "text": "One too-hot and one too-cold limit for walking and riding, in °C or °F."
+      },
+      {
+        "text": "Setup now asks about the weather, your easy days and how you'll log each day."
+      },
+      {
+        "title": "Levels",
+        "text": "Every level's badge, with each goal on its own line."
+      },
+      {
+        "text": "Fewer, bigger flowers in the meadow, and more of them the higher your level."
+      },
+      {
+        "text": "The meadow is lit by the sun: a halo in the sky, glowing grass, and soft shadows that follow the time of day."
+      },
+      {
+        "title": "Text is never cut off",
+        "text": "A long line slides across to show the rest."
+      },
+      {
+        "text": "Numbers no longer go missing on a slow connection."
+      },
+      {
+        "title": "Tablets",
+        "text": "The meadow fills the screen around the app."
+      },
+      {
+        "text": "US English throughout, with dates like May 5, 2027."
+      }
+    ]
+  },
+  {
+    "version": "1.3.0",
+    "date": "2026-11-05",
+    "changes": [
+      {
+        "title": "Read a Screenshot",
+        "text": "Pick a screenshot of your Pikmin Bloom profile to fill in your level, the steps and flowers to go, and the level's quest."
+      },
+      {
+        "text": "Add your Pikmin Bloom name in setup or Settings, and a screenshot of someone else's profile is turned away."
+      },
+      {
+        "text": "Home has more sky, and scrolling pans the camera down to the flower field."
+      },
+      {
+        "title": "The Week Ahead",
+        "text": "The next 7 days' weather and what the plan asks of each day."
+      }
+    ]
+  },
+  {
+    "version": "1.2.0",
+    "date": "2026-11-05",
+    "changes": [
+      {
+        "title": "Plans around the weather",
+        "text": "Set how hot is too hot to walk or to ride (feels-like, so humidity and wind count)."
+      },
+      {
+        "text": "The next 16 days' forecast (heat, rain, snow, wind, storms) and your town's weather history move the plan onto the good days."
+      },
+      {
+        "text": "Today's card says when the weather has cut today's target."
+      },
+      {
+        "title": "Updates in one tap",
+        "text": "Update now downloads the new version in the app and opens the installer."
+      },
+      {
+        "text": "The web app updates itself."
+      },
+      {
+        "text": "The icon in Pikmin Bloom's green."
+      },
+      {
+        "text": "A calmer level ruler, with a number every five."
+      }
+    ]
+  },
+  {
+    "version": "1.1.0",
+    "date": "2026-11-05",
+    "changes": [
+      {
+        "title": "A fresh look",
+        "text": "Flat Pikmin Bloom-style flowers, a new icon, and a Pikmin Bloom-style scroll bar."
+      },
+      {
+        "text": "New calendar, time picker and level ruler, made for the app."
+      },
+      {
+        "text": "Every goal gets a flower grade: white for easy, then yellow, red, and blue for the hardest."
+      },
+      {
+        "text": "Goals that can't be done in time are caught, with the earliest date that works."
+      },
+      {
+        "text": "Walking only? Turn biking off and flowers are planned from walking, on any day."
+      },
+      {
+        "text": "Ten languages, the same as Pikmin Bloom."
+      },
+      {
+        "text": "Level badges in bronze, silver, gold, and gold with red at 130; levels past 130 are ready."
+      },
+      {
+        "title": "iPhone and computers",
+        "text": "Bloom Planner on the web, from the home screen."
+      },
+      {
+        "text": "Clearer, shorter text throughout."
+      },
+      {
+        "title": "Daily Log setting",
+        "text": "Enter the day's steps and flowers, or what the game shows still to go."
+      },
+      {
+        "text": "Level quests (mushrooms, expeditions, Pikmin, petals) tracked on Home; a level is ready only when everything is cleared."
+      },
+      {
+        "text": "Fill in a missed day."
+      },
+      {
+        "text": "A new goal is asked for once one is reached; at Level 130, set your own steps and flowers by a date."
+      },
+      {
+        "text": "The web app runs from the home screen, full screen, with its own icon."
+      },
+      {
+        "text": "A live sky over the flower field: sunrise, sunset, day and night, and the weather where you play."
+      },
+      {
+        "text": "Even spacing between cards, and a slimmer scroll bar on the right edge."
+      }
+    ]
+  },
+  {
+    "version": "1.0.1",
+    "date": "2026-11-04",
+    "changes": [
+      {
+        "text": "The app credits Scopely, which runs Pikmin Bloom today, instead of Niantic."
+      }
+    ]
+  },
+  {
+    "version": "1.0.0",
+    "date": "2026-11-04",
+    "changes": [
+      {
+        "text": "The first release of Bloom Planner, a Pikmin Bloom pace planner."
+      },
+      {
+        "title": "Daily log",
+        "text": "Steps, flowers, and \"I leveled up!\", plus an optional sync to match the game."
+      },
+      {
+        "title": "Pace",
+        "text": "Ahead, on pace or behind, in days, with today's targets and how long they take on foot or by bike."
+      },
+      {
+        "title": "Seasons",
+        "text": "10 years of local weather, with Fair, Normal and All Weather presets or months set by hand."
+      },
+      {
+        "title": "Charts",
+        "text": "Burn-down, last 30 days, level timeline, and flowers per month."
+      },
+      {
+        "title": "Levels",
+        "text": "The full level table, 1 to 130, checked against the Pikmin wiki."
+      },
+      {
+        "text": "Local reminders, dark mode, and CSV export."
+      }
+    ]
+  }
+]

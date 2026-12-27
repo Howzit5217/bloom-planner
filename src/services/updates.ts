@@ -11,8 +11,8 @@ import type { AppUpdateInfo } from '@/store/app';
  * Only public files are requested; nothing about the user is sent.
  */
 export const GITHUB_REPO: string = (Constants.expoConfig?.extra as { githubRepo?: string } | undefined)?.githubRepo ?? 'Howzit5217/bloom-planner';
-export const REPO_URL = `https://github.com/${GITHUB_REPO}`;
-export const RELEASES_URL = `${REPO_URL}/releases/latest`;
+/** Where people get the app by hand: Bloom Planner's page on howzitstudio.com, at the Android download. */
+export const DOWNLOAD_PAGE = 'https://howzitstudio.com/apps/bloom-planner/#android';
 const LEVELS_URL = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/src/data/bloom-levels.json`;
 
 type Extra = { githubRepo?: string; beta?: number; variant?: string };
@@ -57,7 +57,6 @@ interface GitHubRelease {
   tag_name?: unknown;
   draft?: unknown;
   prerelease?: unknown;
-  html_url?: unknown;
   body?: unknown;
   assets?: unknown;
 }
@@ -84,7 +83,6 @@ export async function checkForAppUpdate(betaUpdates = true): Promise<AppUpdateIn
   const apk = assets.find((a) => typeof a?.name === 'string' && a.name.toLowerCase().endsWith('.apk'));
   return {
     version: shownVersion(build, release.prerelease === true),
-    url: typeof release.html_url === 'string' ? release.html_url : RELEASES_URL,
     apkUrl: typeof apk?.browser_download_url === 'string' ? apk.browser_download_url : null,
     notes: typeof release.body === 'string' ? release.body.slice(0, 1500) : '',
   };

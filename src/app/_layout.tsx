@@ -95,6 +95,7 @@ function Root() {
                 <Stack.Screen name="climate" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="location" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="seasons" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="whats-new" options={{ animation: 'slide_from_right' }} />
               </Stack.Protected>
             </Stack>
           </NavigationTheme>

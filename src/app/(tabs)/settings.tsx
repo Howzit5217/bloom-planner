@@ -16,7 +16,7 @@ import { CustomGoalForm } from '@/features/home/NewGoal';
 import { EasyVerdict, GoalVerdict, useEarliestDate, useMoreChallenge } from '@/features/shared/GoalVerdict';
 import { runUpdateCheck, scheduleNotifications } from '@/hooks/useLifecycle';
 import { notificationsSupported, requestPermission } from '@/services/notifications';
-import { APP_VERSION, IS_BETA_BUILD, REPO_URL } from '@/services/updates';
+import { APP_VERSION, IS_BETA_BUILD } from '@/services/updates';
 import { useApp, useDashboard, type LogMode, type ThemePref } from '@/store/app';
 import { useTheme } from '@/theme/theme';
 import { Banner } from '@/ui/Banner';
@@ -484,9 +484,9 @@ export default function Settings() {
         <LinkRow label={`${t('Language')}: ${st.settings.language === 'system' ? `${t('Match phone')} (${LANGS.find((l) => l.code === lang)?.name})` : LANGS.find((l) => l.code === st.settings.language)?.name}`} onPress={() => setLangSheet(true)} icon="translate" />
       </Section>
 
-      {/* The web version is always the newest, and its level data refreshes by itself. */}
-      {!IS_WEB ? (
-        <Section title={t('Updates')} icon="update">
+      {/* The web version is always the newest, and its level data refreshes by itself: only the version and its history there. */}
+      <Section title={t('Updates')} icon="update">
+        {IS_WEB ? null : (
           <Toggle
             label={t('Check GitHub for Updates')}
             hint={t('Every few hours: new app versions and corrected level data. Nothing about you is sent.')}
@@ -497,14 +497,16 @@ export default function Settings() {
               })
             }
           />
-          <T v="small" soft>
-            {t('Version {version} · level data v{data} (checked {date})', {
-              version: APP_VERSION,
-              data: st.table.version,
-              date: retrieved,
-            })}
-            {st.settings.updates.lastCheck ? ` · ${t('last check {date}', { date: fmtDate(toKey(new Date(st.settings.updates.lastCheck))) })}` : ''}
-          </T>
+        )}
+        <T v="small" soft>
+          {t('Version {version} · level data v{data} (checked {date})', {
+            version: APP_VERSION,
+            data: st.table.version,
+            date: retrieved,
+          })}
+          {st.settings.updates.lastCheck ? ` · ${t('last check {date}', { date: fmtDate(toKey(new Date(st.settings.updates.lastCheck))) })}` : ''}
+        </T>
+        {IS_WEB ? null : (
           <PillButton
             label={checking ?? t('Check now')}
             size="md"
@@ -520,9 +522,9 @@ export default function Settings() {
               setTimeout(() => setChecking(null), 2500);
             }}
           />
-          <LinkRow label={t('Project page on GitHub')} onPress={() => void WebBrowser.openBrowserAsync(REPO_URL)} icon="open-in-new" />
-        </Section>
-      ) : null}
+        )}
+        <LinkRow label={t('What’s New')} onPress={() => router.push('/whats-new')} />
+      </Section>
 
       <Section title={t('About')} icon="information">
         <T v="small">{t('Level data: Pikmin wiki (Pikipedia), "Level" page, retrieved {date}. Only the factual requirement numbers are used.', { date: retrieved })}</T>

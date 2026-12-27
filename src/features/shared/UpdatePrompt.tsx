@@ -3,10 +3,9 @@ import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { releaseNews } from '@/engine/releaseNotes';
 import { useUpdateInstall, type UpdateStep } from '@/services/installUpdate';
-import { isNewerThanThisBuild } from '@/services/updates';
+import { DOWNLOAD_PAGE, isNewerThanThisBuild } from '@/services/updates';
 import { useApp } from '@/store/app';
-import { useTheme } from '@/theme/theme';
-import { Icon } from '@/ui/Icon';
+import { ReleaseChanges } from './ReleaseChanges';
 import { PillButton } from '@/ui/PillButton';
 import { Sheet } from '@/ui/Sheet';
 import { T } from '@/ui/T';
@@ -29,7 +28,6 @@ const LATER = 12 * 3600 * 1000;
  * Install). The web app needs none: it reloads into a new version by itself.
  */
 export function UpdatePrompt() {
-  const { c } = useTheme();
   const { t } = useT();
   const updates = useApp((s) => s.settings.updates);
   const [later, setLater] = useState<{ version: string; at: number } | null>(null);
@@ -48,7 +46,7 @@ export function UpdatePrompt() {
   const update = () => {
     if (!latest.apkUrl) {
       close();
-      void WebBrowser.openBrowserAsync(latest.url);
+      void WebBrowser.openBrowserAsync(DOWNLOAD_PAGE);
       return;
     }
     void start(latest.apkUrl);
@@ -65,20 +63,7 @@ export function UpdatePrompt() {
     <Sheet visible={open} onClose={close} title={t('Version {version} Is Ready', { version: latest.version })}>
       <View style={{ gap: 12 }}>
         {news.length ? (
-          // Each change: its name in bold, what it does under it.
-          news.map((n) => (
-            <View key={`${n.title}|${n.text}`} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-              <View style={{ paddingTop: 2 }}>
-                <Icon name="flower" size={18} color={c.leaf} />
-              </View>
-              <View style={{ flex: 1, gap: 1 }}>
-                {n.title ? <T v="bodyBold">{n.title}</T> : null}
-                <T v={n.title ? 'small' : 'body'} soft={!!n.title}>
-                  {n.text}
-                </T>
-              </View>
-            </View>
-          ))
+          <ReleaseChanges changes={news} />
         ) : (
           <T>{t('A new version is available.')}</T>
         )}
@@ -86,8 +71,8 @@ export function UpdatePrompt() {
           {caption}
         </T>
         <View style={{ gap: 10, marginTop: 4 }}>
-          <PillButton label={latest.apkUrl ? updateLabel(step, share, t) : t('See what’s new')} icon={step === 'ready' ? 'cellphone-arrow-down' : 'download'} onPress={update} disabled={step === 'downloading'} />
-          {step === 'failed' ? <PillButton label={t('See what’s new')} variant="ghost" onPress={() => void WebBrowser.openBrowserAsync(latest.url)} /> : null}
+          <PillButton label={latest.apkUrl ? updateLabel(step, share, t) : t('Get the Android App')} icon={step === 'ready' ? 'cellphone-arrow-down' : 'download'} onPress={update} disabled={step === 'downloading'} />
+          {step === 'failed' ? <PillButton label={t('Get the Android App')} variant="ghost" onPress={() => void WebBrowser.openBrowserAsync(DOWNLOAD_PAGE)} /> : null}
           <PillButton label={t('Later')} variant="ghost" onPress={close} />
         </View>
       </View>

@@ -20,7 +20,7 @@ param(
 #   powershell -ExecutionPolicy Bypass -File tools\release.ps1 -Beta [-Install]
 #   powershell -ExecutionPolicy Bypass -File tools\release.ps1 -Version 1.1.0 -NotesFile C:\path\notes.txt -Resume
 #   powershell -ExecutionPolicy Bypass -File tools\release.ps1 -Version 1.1.0 -NotesFile C:\path\notes.txt -RunId 123
-# Steps: bump app.json (and package.json) and push; build on GitHub Actions (release.yml, with the variant);
+# Steps: bump app.json (and package.json), add the notes to the app's What's New list, and push; build on GitHub Actions (release.yml, with the variant);
 # sign the APK here with the release key (unless the repository has the signing secrets, then CI signs and
 # publishes it); create the GitHub release. Needs `gh` signed in, and the key and its properties file in
 # %USERPROFILE%\.android. This file is ASCII so Windows PowerShell 5 reads it as written.
@@ -67,6 +67,8 @@ try {
     } else {
         if ($Version -notmatch '^\d{1,2}\.\d{1,2}\.\d{1,2}$') { throw 'The version must look like 1.1.0' }
         if ([version]$Version -le [version]$current) { throw "The release must be above $current (betas of $current already rank above $current itself)." }
+        # The app's own What's New list gets this version and its notes.
+        Run node @('tools/add-release.js', $Version, (Resolve-Path $NotesFile).Path)
         $app = $app -replace '"version":\s*"\d+\.\d+\.\d+"', ('"version": "' + $Version + '"')
         $app = $app -replace '"beta":\s*\d+', '"beta": 0'
         $pkgPath = Join-Path $root 'package.json'
@@ -77,7 +79,7 @@ try {
     }
     if (-not $Resume) {
         [System.IO.File]::WriteAllText($appPath, $app, $noBom)
-        Run git @('add', 'app.json', 'package.json')
+        Run git @('add', 'app.json', 'package.json', 'src/data/releases.json')
         Run git @('commit', '-m', $message)
     }
     $variant = if ($Beta) { 'beta' } else { 'release' }

@@ -15,7 +15,7 @@ import { runUpdateCheck, scheduleNotifications } from '@/hooks/useLifecycle';
 import { updateLabel } from '@/features/shared/UpdatePrompt';
 import { useUpdateInstall } from '@/services/installUpdate';
 import { requestPermission } from '@/services/notifications';
-import { isNewerThanThisBuild } from '@/services/updates';
+import { DOWNLOAD_PAGE, isNewerThanThisBuild } from '@/services/updates';
 import { useApp, useDashboard } from '@/store/app';
 import { Banner } from '@/ui/Banner';
 import { Reveal } from '@/ui/Reveal';
@@ -76,9 +76,9 @@ export default function Home() {
           action={{
             // Android: downloads in the app (with its progress) and opens the installer, so it's one
             // tap on Install; the same download as the popup's.
-            label: Platform.OS === 'android' && latest!.apkUrl ? updateLabel(install.step, install.share, t) : t('See what’s new'),
+            label: Platform.OS === 'android' && latest!.apkUrl ? updateLabel(install.step, install.share, t) : t('Get the Android App'),
             onPress: () => {
-              if (Platform.OS !== 'android' || !latest!.apkUrl) return void WebBrowser.openBrowserAsync(latest!.url);
+              if (Platform.OS !== 'android' || !latest!.apkUrl) return void WebBrowser.openBrowserAsync(DOWNLOAD_PAGE);
               if (install.step === 'downloading') return;
               void install.start(latest!.apkUrl);
             },

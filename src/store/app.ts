@@ -33,7 +33,6 @@ export interface NotificationPrefs {
 
 export interface AppUpdateInfo {
   version: string;
-  url: string;
   apkUrl: string | null;
   notes: string;
 }
