@@ -1,5 +1,23 @@
 [
   {
+    "version": "1.11.0",
+    "date": "2026-12-26",
+    "changes": [
+      {
+        "title": "Web App Fixed",
+        "text": "Settings and setup open again on the web instead of a blank page."
+      },
+      {
+        "title": "What's New",
+        "text": "Every version's changes are listed in Settings, under Updates."
+      },
+      {
+        "title": "One Website",
+        "text": "The app's own links now open Bloom Planner's page on howzitstudio.com."
+      }
+    ]
+  },
+  {
     "version": "1.10.2",
     "date": "2026-12-23",
     "changes": [
