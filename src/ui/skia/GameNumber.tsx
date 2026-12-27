@@ -1,6 +1,6 @@
 import { Canvas, createPicture, Group, Path, Picture, rect, Skia, StrokeJoin, PaintStyle, Text, type SkCanvas, type SkFont, type SkPath } from '@shopify/react-native-skia';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { Text as RNText, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text as RNText, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useDerivedValue, useSharedValue, withDelay, withSpring, type SharedValue } from 'react-native-reanimated';
 import { fmt } from '@/engine/format';
 import { useTheme } from '@/theme/theme';
@@ -396,8 +396,9 @@ export function LiveGameNumber({ value, fallback, size, room, fill, stroke, styl
         <RNText style={{ fontFamily: fonts.heading, fontSize: size, lineHeight: size * 1.2, color: f, textShadowColor: s, textShadowRadius: Math.max(2, size * 0.06), textShadowOffset: { width: 0, height: Math.max(1, size * 0.04) } }}>{String(fallback)}</RNText>
       </View>
     );
+  // Flattened: on the web a Canvas's style must be one object (a list there takes the whole page down).
   return (
-    <Canvas style={[{ width: kit.width, height: kit.height }, style]}>
+    <Canvas style={StyleSheet.flatten([{ width: kit.width, height: kit.height }, style])}>
       <Picture picture={picture} />
     </Canvas>
   );

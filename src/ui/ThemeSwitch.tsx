@@ -1,6 +1,6 @@
 import { BlurMask, Canvas, Circle, Group, Image, makeImageFromView, type SkImage } from '@shopify/react-native-skia';
 import { createContext, useCallback, useContext, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
-import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, useWindowDimensions, View } from 'react-native';
 import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useTheme } from '@/theme/theme';
@@ -69,7 +69,7 @@ export function ThemeSwitchHost({ children }: { children: ReactNode }) {
         {children}
       </View>
       {held ? (
-        <Canvas pointerEvents="none" style={[StyleSheet.absoluteFill, { width, height }]}>
+        <Canvas pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width, height }}>
           <Group layer>
             <Image image={held.image} x={0} y={0} width={width} height={height} fit="fill" />
             <Circle cx={held.at.x} cy={held.at.y} r={r} color="black" blendMode="clear">
