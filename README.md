@@ -44,7 +44,7 @@ an installed app on a computer); in a browser tab it shows how to add it:
 
 1. Open **https://howzitstudio.com/bloom-planner/app/** in **Chrome** on Android or **Safari** on
    iPhone. A link opened inside another app (a message, an email) shows that app's built-in browser,
-   which has no Add to Home Screen; on Android the download page's Web App button opens Chrome itself.
+   which has no Add to Home Screen: open the address in Chrome or Safari instead.
 2. iPhone: tap **Share**, then **Add to Home Screen**. Computer: **Install** (Chrome, Edge) or
    **Add to Dock** (Safari).
 3. Open it from the new icon: full screen, its own icon, no browser bars.
@@ -134,8 +134,8 @@ npm run build:web       # the web version, into dist/ (served under /bloom-plann
 
 Built with Expo SDK 58, React Native, TypeScript, expo-router, Reanimated 4, Skia (all charts and
 animations), expo-sqlite, zustand and date-fns. The web version runs on react-native-web, with Skia's
-CanvasKit; every push to `main` publishes it and the download page
-([`docs/`](docs)) to GitHub Pages ([pages workflow](.github/workflows/pages.yml)).
+CanvasKit; every push to `main` publishes it to GitHub Pages ([pages workflow](.github/workflows/pages.yml)).
+The old download page there ([`docs/`](docs)) sends people on to howzitstudio.com.
 
 Translations live in [`src/i18n`](src/i18n): the English text is the key, and a test checks every
 language has every string with the same placeholders.
