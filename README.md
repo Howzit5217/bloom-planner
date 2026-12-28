@@ -115,8 +115,11 @@ download it automatically.
 
 - Your log stays on your device (SQLite in the Android app, the browser's own storage on the web).
   There's no account, server or analytics.
-- Only the coordinates of the place you pick go to Open-Meteo, for weather. With "use my current
-  location", your phone's own maps service turns them into a place name.
+- What you type in the place search, and the name and coordinates of the place you pick, go to
+  Open-Meteo, to find the place and its weather. With "use current location", your phone's own maps
+  service turns the coordinates into a place name.
+- Screenshots are read on your device and never sent. The web app gets its text reader (Tesseract) from
+  jsDelivr the first time you read one, and jsDelivr sees your internet address as any website does.
 - The update check downloads two public files from this GitHub repository. Nothing about you is sent.
 
 ## Development

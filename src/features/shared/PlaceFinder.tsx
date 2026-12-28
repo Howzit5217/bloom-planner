@@ -233,7 +233,7 @@ export function PlaceFinder({ preset, onAccept, onManual, allowSkip = true }: Pr
         </T>
       ) : null}
       <T v="caption" soft>
-        {t('Only the coordinates are sent, and only to Open-Meteo, for weather history. With "current location", your phone\'s own maps service turns them into a place name.')}
+        {t('What you search for, and the place\'s name and coordinates, are sent to Open-Meteo to find the place and its weather. With "current location", your phone\'s own maps service turns the coordinates into a place name.')}
       </T>
       {allowSkip ? <PillButton label={t('Skip and set the months by hand')} variant="ghost" onPress={() => onManual(null, 'skip')} /> : null}
     </View>

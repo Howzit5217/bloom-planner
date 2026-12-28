@@ -5,7 +5,7 @@ import type { AlertForecast } from '@/engine/weatherAlerts';
 import type { ForecastWeatherDay } from '@/engine/weatherPlan';
 
 /**
- * Open-Meteo: free, no key, no account. Coordinates go to Open-Meteo and nowhere else.
+ * Open-Meteo: free, no key, no account. What's searched for, and the place's name and coordinates, go to it.
  * https://open-meteo.com (CC BY 4.0)
  */
 

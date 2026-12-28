@@ -96,7 +96,7 @@ export default function Climate() {
       />
       <Pressable accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync('https://open-meteo.com')} style={{ minHeight: 44, justifyContent: 'center' }}>
         <T v="caption" soft>
-          {t('Weather data by Open-Meteo.com (CC BY 4.0). Only the coordinates are sent to it.')}
+          {t('Weather data by Open-Meteo.com (CC BY 4.0). Only the place\'s name and coordinates are sent to it.')}
         </T>
       </Pressable>
     </SubScreen>
