@@ -43,6 +43,8 @@ export type LogMode = 'daily' | 'left';
 export interface Settings {
   theme: ThemePref;
   logMode: LogMode;
+  /** A screenshot a day is logged from is then deleted, with no question (Android 12 on). */
+  deleteShots: boolean;
   /** 'system' follows the phone's language. */
   language: LangPref;
   preset: ThresholdPreset;
@@ -66,6 +68,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   logMode: 'daily',
+  deleteShots: false,
   language: 'system',
   preset: 'normal',
   notifications: {

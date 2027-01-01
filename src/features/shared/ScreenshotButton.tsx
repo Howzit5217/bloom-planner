@@ -18,7 +18,10 @@ interface Props {
   name: string | null;
   /** No name yet: the screenshot's becomes it. */
   onName?: (name: string) => void;
-  onRead: (shot: ProfileShot) => void;
+  /** What it shows, and where the screenshot came from (to delete it once the day is logged). */
+  onRead: (shot: ProfileShot, source: ShotSource | null) => void;
+  /** That screenshot was deleted from here. */
+  onDeleted?: () => void;
   req: ReqFn;
   maxLevel: number;
 }
@@ -40,7 +43,7 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
  * "Open Pikmin Bloom" opens the game instead; take a screenshot of the profile there, come back, and
  * the screenshot is found and read with no picking.
  */
-export function ScreenshotButton({ name, onName, onRead, req, maxLevel }: Props) {
+export function ScreenshotButton({ name, onName, onRead, onDeleted, req, maxLevel }: Props) {
   const { c } = useTheme();
   const { t } = useT();
   const [busy, setBusy] = useState(false);
@@ -95,7 +98,7 @@ export function ScreenshotButton({ name, onName, onRead, req, maxLevel }: Props)
       return;
     }
     if (!name && shot.name) onName?.(shot.name);
-    onRead(shot);
+    onRead(shot, r.source ?? null);
     const parts = [
       shot.level != null ? t('Level {level}', { level: shot.level }) : null,
       shot.stepsToGo == null ? null : shot.stepsToGo === 0 ? t('Steps done') : t('{n} steps to go', { n: fmt(shot.stepsToGo) }),
@@ -120,7 +123,10 @@ export function ScreenshotButton({ name, onName, onRead, req, maxLevel }: Props)
     setDeleting(false);
     // Android asked first, and the answer was no: as it was.
     if (r === 'canceled') return;
-    if (r === 'deleted' || r === 'missing') setShot(null);
+    if (r === 'deleted' || r === 'missing') {
+      setShot(null);
+      onDeleted?.();
+    }
     setGone(
       r === 'deleted'
         ? { ok: true, text: t('Screenshot deleted.') }

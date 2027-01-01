@@ -10,12 +10,14 @@ import { fmt, fmtDate } from '@/engine/format';
 import { DEFAULT_RATES, RATE_KEYS, type RateKey } from '@/engine/rates';
 import type { ThresholdPreset } from '@/engine/types';
 import { DifficultyPill, keptExtremeKey } from '@/features/shared/Difficulty';
+import { DeleteShotsToggle } from '@/features/shared/DeleteShots';
 import { EasyDays } from '@/features/shared/EasyDays';
 import { WeatherLimits } from '@/features/shared/WeatherLimits';
 import { CustomGoalForm } from '@/features/home/NewGoal';
 import { EasyVerdict, GoalVerdict, useEarliestDate, useMoreChallenge } from '@/features/shared/GoalVerdict';
 import { runUpdateCheck, scheduleNotifications } from '@/hooks/useLifecycle';
 import { notificationsSupported, requestPermission } from '@/services/notifications';
+import { canDeleteQuietly } from '@/services/pikmin';
 import { APP_VERSION, IS_BETA_BUILD } from '@/services/updates';
 import { useApp, useDashboard, type LogMode, type ThemePref } from '@/store/app';
 import { useTheme } from '@/theme/theme';
@@ -249,6 +251,7 @@ export default function Settings() {
         <T v="caption" soft>
           {st.settings.logMode === 'left' ? t("What the game's level-up screen shows still to go: steps, flowers and the level's quest, like mushrooms or expeditions.") : t("The day's steps and flowers.")}
         </T>
+        {canDeleteQuietly ? <DeleteShotsToggle /> : null}
       </Section>
 
       <Section title={t('Your Pace')} icon="speedometer">

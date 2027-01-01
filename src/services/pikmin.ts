@@ -1,14 +1,22 @@
+import { requireOptionalNativeModule } from 'expo';
 import * as IntentLauncher from 'expo-intent-launcher';
 import { File, Paths } from 'expo-file-system';
-import { Asset, AssetField, MediaType, Query, requestPermissionsAsync } from 'expo-media-library';
+import { Asset, AssetField, getPermissionsAsync, MediaType, Query, requestPermissionsAsync } from 'expo-media-library';
+import { Platform } from 'react-native';
 
 /** Pikmin Bloom's package on Android (plugins/withPikminQuery.js lets the app see it). */
 const PIKMIN_BLOOM = 'com.nianticlabs.pikmin';
+/** Bloom Planner's own package on Android (app.json). */
+const BLOOM_PLANNER = 'io.github.howzit5217.bloomplanner';
+/** modules/media-management: whether Android lets the app delete pictures without asking (none in Expo Go). */
+const media = requireOptionalNativeModule<{ canManageMedia: () => boolean }>('MediaManagement');
 
 /** Whether this version can open the game and find the screenshot taken there (Android: yes). */
 export const canOpenPikmin = true;
 /** Whether a screenshot read can be deleted from the phone's pictures afterwards (Android: yes). */
 export const canDeleteScreenshots = true;
+/** Whether Android can be told once not to ask before each delete ("media management"): Android 12 on. */
+export const canDeleteQuietly = Platform.OS === 'android' && Number(Platform.Version) >= 31 && media != null;
 
 /** Where a screenshot read came from among the phone's pictures, so it can be deleted afterwards. */
 export interface ShotSource {
@@ -19,6 +27,8 @@ export interface ShotSource {
   fileName?: string | null;
   width?: number;
   height?: number;
+  /** The copy of a picked one in the app's cache, as it was read. */
+  uri?: string | null;
 }
 
 /** Opens Pikmin Bloom; false if it isn't on the phone. */
@@ -74,8 +84,8 @@ export async function newestPictureSince(since: number): Promise<{ uri: string; 
  * through as "%20", and the text reader, taking it as a file's path, found no such file. A picked
  * screenshot was always a copy in the cache already, which is why that way worked.
  */
-async function localCopy(contentUri: string, fileUri: string): Promise<string> {
-  const copy = new File(Paths.cache, COPY_NAME);
+async function localCopy(contentUri: string, fileUri: string, name = COPY_NAME): Promise<string> {
+  const copy = new File(Paths.cache, name);
   for (const from of [contentUri, fileUri]) {
     try {
       if (copy.exists) copy.delete();
@@ -158,5 +168,65 @@ export async function deleteScreenshot(src: ShotSource): Promise<DeleteResult> {
     if (/grant|permission|denied|cancel/i.test(message)) return 'canceled';
     if (/not found|no such|does not exist|doesn't exist/i.test(message)) return 'missing';
     return 'failed';
+  }
+}
+
+/** Whether Android lets a screenshot go without asking: media management is on, and every picture can be seen. */
+export async function quietDeleteAllowed(): Promise<boolean> {
+  if (!canDeleteQuietly || !media?.canManageMedia()) return false;
+  try {
+    const r = await getPermissionsAsync(false, ['photo']);
+    return r.granted && r.accessPrivileges !== 'limited';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Asks for what deleting without a question takes: leave to see the pictures, then media management,
+ * which Android only gives on a screen of its own settings (opened here). What's still missing, if
+ * anything: 'pictures' or 'media'.
+ */
+export async function allowQuietDelete(): Promise<'allowed' | 'pictures' | 'media'> {
+  if ((await allowPictures()) !== 'all') return 'pictures';
+  if (media && !media.canManageMedia()) {
+    try {
+      // Done once its screen is closed again.
+      await IntentLauncher.startActivityAsync('android.settings.REQUEST_MANAGE_MEDIA', { data: `package:${BLOOM_PLANNER}` });
+    } catch {
+      // No such screen here: as if it stayed off.
+    }
+  }
+  return (await quietDeleteAllowed()) ? 'allowed' : 'media';
+}
+
+const CHECK_NAME = 'check-before-delete.img';
+
+/** Whether a picture on the phone is, byte for byte, the screenshot that was read. */
+async function sameContents(read: string | null | undefined, asset: Asset): Promise<boolean> {
+  if (!read) return false;
+  const copy = new File(await localCopy(asset.id, (await asset.getInfo()).uri, CHECK_NAME));
+  try {
+    const [a, b] = await Promise.all([new File(read).digest('SHA-256'), copy.digest('SHA-256')]);
+    return !!a && a === b;
+  } finally {
+    if (copy.uri.endsWith(CHECK_NAME) && copy.exists) copy.delete();
+  }
+}
+
+/**
+ * Deletes the screenshot a day was logged from without Android asking. Nobody sees the picture before
+ * it goes, so it has to be the one that was read beyond doubt: the one found after the game is known by
+ * its own address, and a picked one must match what was read exactly. False if it stays, for any reason.
+ */
+export async function deleteQuietly(src: ShotSource): Promise<boolean> {
+  try {
+    if (!(await quietDeleteAllowed())) return false;
+    const asset = await findPicture(src);
+    if (!asset || (!src.contentUri && !(await sameContents(src.uri, asset)))) return false;
+    await asset.delete();
+    return true;
+  } catch {
+    return false;
   }
 }

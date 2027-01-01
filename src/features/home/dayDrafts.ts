@@ -1,5 +1,6 @@
 import type { DayKey } from '@/engine/dates';
 import type { OutMode } from '@/engine/types';
+import type { ShotSource } from '@/services/pikmin';
 
 /** What's been typed into a day's log but not saved yet. */
 export interface DayDraft {
@@ -13,6 +14,8 @@ export interface DayDraft {
   syncFlowers: number | null;
   questLeft: number | null;
   note: string;
+  /** The screenshot its numbers came from, if they did. */
+  shot: ShotSource | null;
 }
 
 /**

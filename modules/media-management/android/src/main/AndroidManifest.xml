@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Android 12 on, and only once it's turned on by hand on Android's own screen for it: pictures can
+       then be deleted without Android asking each time (Settings, Delete Screenshots After Logging). -->
+  <uses-permission android:name="android.permission.MANAGE_MEDIA" />
+</manifest>

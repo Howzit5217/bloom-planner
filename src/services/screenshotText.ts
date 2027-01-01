@@ -98,7 +98,7 @@ export async function pickScreenshotText(onProgress?: ReadProgress): Promise<Scr
   const asset = picked.canceled ? null : picked.assets?.[0];
   if (!asset?.uri) return { error: 'canceled' };
   onProgress?.(0);
-  const source: ShotSource = { assetId: asset.assetId ?? null, fileName: asset.fileName ?? null, width: asset.width, height: asset.height };
+  const source: ShotSource = { assetId: asset.assetId ?? null, fileName: asset.fileName ?? null, width: asset.width, height: asset.height, uri: asset.uri };
   return { ...(await readScreenshotText(asset.uri, onProgress)), source };
 }
 

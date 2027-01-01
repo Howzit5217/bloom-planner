@@ -2,6 +2,7 @@
 export const canOpenPikmin = false;
 /** A screenshot picked in the browser is a file of the device's: the web can't delete it. */
 export const canDeleteScreenshots = false;
+export const canDeleteQuietly = false;
 
 export interface ShotSource {
   contentUri?: string | null;
@@ -9,6 +10,7 @@ export interface ShotSource {
   fileName?: string | null;
   width?: number;
   height?: number;
+  uri?: string | null;
 }
 
 export type DeleteResult = 'deleted' | 'canceled' | 'missing' | 'denied' | 'failed';
@@ -29,4 +31,16 @@ export function forgetPicture(_uri: string) {}
 
 export async function deleteScreenshot(_src: ShotSource): Promise<DeleteResult> {
   return 'failed';
+}
+
+export async function quietDeleteAllowed(): Promise<boolean> {
+  return false;
+}
+
+export async function allowQuietDelete(): Promise<'allowed' | 'pictures' | 'media'> {
+  return 'media';
+}
+
+export async function deleteQuietly(_src: ShotSource): Promise<boolean> {
+  return false;
 }

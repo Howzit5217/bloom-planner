@@ -17,6 +17,7 @@ import type { DayEntry, OutMode } from '@/engine/types';
 import { dropDraft, draftFor, keepDraft } from '@/features/home/dayDrafts';
 import { QUEST_ICON, questToGoLabel } from '@/features/shared/quest';
 import { ScreenshotButton } from '@/features/shared/ScreenshotButton';
+import { deleteQuietly, type ShotSource } from '@/services/pikmin';
 import { useApp } from '@/store/app';
 import { useTheme } from '@/theme/theme';
 import { font, radius } from '@/theme/tokens';
@@ -68,6 +69,7 @@ function DayCard({ dash, date, levelUpRequest, onPickDay, bare, onSaved }: Props
   // What's Left: the numbers come from the game's level-up screen, not a step counter.
   const left = useApp((s) => s.settings.logMode) === 'left';
   const rhythmPrefs = useApp((s) => s.settings.plan);
+  const deleteShots = useApp((s) => s.settings.deleteShots);
   const isToday = date === dash.today;
   const existing = isToday ? dash.todayEntry : (entries.find((e) => e.date === date) ?? null);
   // Where the log stood before this day, so editing a level-up day keeps the right baseline.
@@ -88,6 +90,9 @@ function DayCard({ dash, date, levelUpRequest, onPickDay, bare, onSaved }: Props
   const [syncFlowers, setSyncFlowers] = useState<number | null>(draft ? draft.syncFlowers : (existing?.gameFlowersToGo ?? null));
   const [questLeft, setQuestLeft] = useState<number | null>(draft ? draft.questLeft : (existing?.gameTaskToGo ?? null));
   const [note, setNote] = useState(draft ? draft.note : (existing?.note ?? ''));
+  // The screenshot the numbers were read from: once the day is logged it can go (Settings, Daily Log).
+  const [shot, setShot] = useState<ShotSource | null>(draft?.shot ?? null);
+  const [shotGone, setShotGone] = useState<boolean | null>(null);
   // Logging an earlier day from the game's numbers now: once today's walking is in them, today's
   // steps and flowers so far are taken back out, so they count for today alone.
   const [outToday, setOutToday] = useState(false);
@@ -95,8 +100,8 @@ function DayCard({ dash, date, levelUpRequest, onPickDay, bare, onSaved }: Props
   const [todayFlowers, setTodayFlowers] = useState<number | null>(null);
   // While the log is open, what's in it is kept as the day's draft.
   useEffect(() => {
-    if (editing) keepDraft(date, { steps, flowers, leveled, newLevel, minutes, mode, syncSteps, syncFlowers, questLeft, note });
-  }, [editing, date, steps, flowers, leveled, newLevel, minutes, mode, syncSteps, syncFlowers, questLeft, note]);
+    if (editing) keepDraft(date, { steps, flowers, leveled, newLevel, minutes, mode, syncSteps, syncFlowers, questLeft, note, shot });
+  }, [editing, date, steps, flowers, leveled, newLevel, minutes, mode, syncSteps, syncFlowers, questLeft, note, shot]);
   const [askLevelUp, setAskLevelUp] = useState(false);
   const [burst, setBurst] = useState(0);
   // Where the burst comes from: the log button's middle and upper part (bx, by) in the form, and the form's top (fy).
@@ -164,6 +169,9 @@ function DayCard({ dash, date, levelUpRequest, onPickDay, bare, onSaved }: Props
     // A filled-in day takes its share out of the next logged day's worked-out steps and flowers.
     const next = leftMode && !isToday ? rebalanceNext(entries, entry, existing) : null;
     if (next) await save(next);
+    setShot(null);
+    setShotGone(null);
+    if (shot && deleteShots) void deleteQuietly(shot).then(setShotGone);
     dropDraft(date);
     setAskLevelUp(false);
     setEditing(false);
@@ -250,6 +258,14 @@ function DayCard({ dash, date, levelUpRequest, onPickDay, bare, onSaved }: Props
               <T v="bodyBold">{t('Leveled up to {level}', { level: existing.newLevel ?? '' })}</T>
             </View>
           ) : null}
+          {shotGone == null ? null : (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Icon name={shotGone ? 'check-circle' : 'alert-circle'} size={18} color={shotGone ? c.leaf : c.alert} />
+              <T v="small" soft style={{ flex: 1 }}>
+                {shotGone ? t('Screenshot deleted.') : t("The screenshot couldn't be deleted. Delete it in your gallery instead.")}
+              </T>
+            </View>
+          )}
           <PillButton label={isToday ? t('Edit today') : t('Edit this day')} variant="secondary" icon="pencil" size="md" onPress={() => setEditing(true)} />
         </View>
       ) : (
@@ -260,7 +276,9 @@ function DayCard({ dash, date, levelUpRequest, onPickDay, bare, onSaved }: Props
             onName={(n) => void updateProfile({ playerName: n })}
             req={dash.req}
             maxLevel={maxLevel}
-            onRead={(shot) => {
+            onDeleted={() => setShot(null)}
+            onRead={(shot, source) => {
+              setShot(source);
               if (shot.level != null && shot.level > baseLevel) {
                 setLeveled(true);
                 setNewLevel(Math.min(maxLevel, shot.level));
@@ -416,6 +434,7 @@ function DayCard({ dash, date, levelUpRequest, onPickDay, bare, onSaved }: Props
               size="sm"
               onPress={() => {
                 dropDraft(date);
+                setShot(null);
                 setEditing(false);
               }}
             />
