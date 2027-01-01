@@ -1,5 +1,31 @@
 [
   {
+    "version": "1.13.0",
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "title": "The Same Weather as Skydial",
+        "text": "The week, the sky and the notifications use the same forecast as Skydial, Howzit Studio's desk clock, every half hour. The Week Ahead shows each day's high and chance of rain."
+      },
+      {
+        "title": "Weather by the Hour",
+        "text": "Rain, snow, storms, wind, heat and cold take only the hours they spoil. A short shower or a hot afternoon no longer costs a whole day's flowers."
+      },
+      {
+        "title": "Short Winter Days",
+        "text": "Days in the forecast are no longer ruled out for riding because of a few minutes of missing daylight."
+      },
+      {
+        "title": "Rain Times",
+        "text": "When rain is likely but there's time around it, the Today card says from when to when."
+      },
+      {
+        "title": "Clearer Settings",
+        "text": "The setting for how much weather counts as a riding day now asks what weather you ride in."
+      }
+    ]
+  },
+  {
     "version": "1.12.0",
     "date": "2027-01-01",
     "changes": [
