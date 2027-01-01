@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-// The gesture handler's own text box: a touch starting on it still pulls the page down to refresh
-// (Android's own box stopped that) and scrolls the page; a tap focuses it.
-import { TextInput } from 'react-native-gesture-handler';
+import { TextBox } from './TextBox';
 
 import { fmt } from '@/engine/format';
 import { useTheme } from '@/theme/theme';
@@ -54,7 +52,7 @@ export function NumberField({ label, value, onChange, placeholder, hint, size = 
           ...shadow(`inset 0px 2px 5px 0px ${c.shadow}`),
         }}
       >
-        <TextInput
+        <TextBox
           accessibilityLabel={label}
           accessibilityHint={hint}
           value={text}

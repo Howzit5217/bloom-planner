@@ -1,9 +1,7 @@
 import * as Location from 'expo-location';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-// The gesture handler's own text box: a touch starting on it still pulls the page down to refresh
-// (Android's own box stopped that) and scrolls the page; a tap focuses it.
-import { TextInput } from 'react-native-gesture-handler';
+import { TextBox } from '@/ui/TextBox';
 
 import { climateSummary, seasonRatesFromClimate, type ClimateCache } from '@/engine/climate';
 import { useApp } from '@/store/app';
@@ -185,7 +183,7 @@ export function PlaceFinder({ preset, onAccept, onManual, allowSkip = true }: Pr
         }}
       >
         <Icon name="magnify" size={22} color={c.inkSoft} />
-        <TextInput
+        <TextBox
           accessibilityLabel={t('Town or city where you plant')}
           value={query}
           onChangeText={setQuery}

@@ -1,9 +1,7 @@
 import { startTransition, useEffect, useRef, useState } from 'react';
 import { Keyboard, Platform, Pressable, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
-// The gesture handler's own text box: a touch starting on it still pulls the page down to refresh
-// (Android's own box stopped that) and scrolls the page; a tap focuses it.
-import { TextInput } from 'react-native-gesture-handler';
+import { TextBox } from './TextBox';
 
 import { useTheme } from '@/theme/theme';
 import { font } from '@/theme/tokens';
@@ -120,7 +118,7 @@ export function Stepper({ label, value, min, max, onChange, size = 72, hint = tr
         style={{ alignSelf: 'center', alignItems: 'center', justifyContent: 'center', minWidth: size * 1.6, minHeight: size * 1.15, paddingHorizontal: 12 }}
       >
         {editing ? (
-          <TextInput
+          <TextBox
             autoFocus
             value={draft}
             // A minus sign only where the numbers go below zero (temperatures).

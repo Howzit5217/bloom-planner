@@ -22,6 +22,7 @@ import { TAB_FADE_MS, TAB_ORDER, tabMove } from './tabMotion';
 import { useGlide } from './glide';
 import { PageFocusProvider } from './idle';
 import { sheetUp } from './sheetLayer';
+import { PulledPageProvider } from './TextBox';
 import { useT } from '@/i18n';
 
 /** Whether the app has shown its first page yet (that one doesn't slide in). */
@@ -455,7 +456,13 @@ export function Screen({ children, backdrop = 'paper', onRefresh, header, bottom
   );
   const scroller = (
     <FocusFade>
-      {viaGesture ? <GestureDetector gesture={pageGesture}>{page}</GestureDetector> : page}
+      {viaGesture ? (
+        <PulledPageProvider value>
+          <GestureDetector gesture={pageGesture}>{page}</GestureDetector>
+        </PulledPageProvider>
+      ) : (
+        page
+      )}
       <ScrollRail rail={rail} scrollRef={scrollRef} top={backdrop === 'paper' ? 18 : insets.top + 12} bottom={TAB_BAR_SPACE + insets.bottom + 8} />
     </FocusFade>
   );

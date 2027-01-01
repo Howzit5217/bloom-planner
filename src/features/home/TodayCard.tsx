@@ -2,9 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { em, Rich } from '@/ui/Rich';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-// The gesture handler's own text box: a touch starting on it still pulls the page down to refresh
-// (Android's own box stopped that) and scrolls the page; a tap focuses it.
-import { TextInput } from 'react-native-gesture-handler';
+import { TextBox } from '@/ui/TextBox';
 
 import { addDaysKey, fromKey, type DayKey } from '@/engine/dates';
 import { isEasyDay } from '@/engine/rhythm';
@@ -388,7 +386,7 @@ function DayCard({ dash, date, levelUpRequest, onPickDay, bare, onSaved }: Props
                 <T v="label" soft style={{ marginBottom: 6 }}>
                   {t('Note')}
                 </T>
-                <TextInput
+                <TextBox
                   accessibilityLabel={t('Note')}
                   value={note}
                   onChangeText={setNote}
