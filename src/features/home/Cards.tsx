@@ -205,7 +205,7 @@ export function PaceCard({ dash }: { dash: Dashboard }) {
     sub = t('Every month is set to 0% rideable. Adjust your months in Settings.');
   } else if (st.verdict === 'ahead') {
     icon = 'sprout';
-    headline = tn(st.displayDays, "You're {n} day ahead. Blooming lovely.", "You're {n} days ahead. Blooming lovely.");
+    headline = tn(st.displayDays, "You're {n} day ahead. Blooming beautifully.", "You're {n} days ahead. Blooming beautifully.");
   } else if (st.verdict === 'behind') {
     icon = 'weather-partly-cloudy';
     tone = c.alert;

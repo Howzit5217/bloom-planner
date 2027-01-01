@@ -35,10 +35,10 @@ describe('the evening check-in', () => {
     const daily = plan(dash({ plan: realPlan } as Partial<Dashboard>)).filter((n) => n.kind === 'daily');
     const p = plannedForDay(realPlan, 0);
     expect(daily[0].date).toBe('2026-11-07');
-    expect(daily[0].body).toBe(`Today's target: ${fmt(roundNice(p.steps))} steps · ${fmt(roundNice(p.flowersIfRiding))} flowers if you ride. Pop in your steps and flowers.`);
+    expect(daily[0].body).toBe(`Today's target: ${fmt(roundNice(p.steps))} steps · ${fmt(roundNice(p.flowersIfRiding))} flowers if you ride. Add your steps and flowers.`);
   });
 
   it('just asks, with no plan to quote', () => {
-    expect(plan(dash()).find((n) => n.kind === 'daily')?.body).toBe('Pop in your steps and flowers.');
+    expect(plan(dash()).find((n) => n.kind === 'daily')?.body).toBe('Add your steps and flowers.');
   });
 });

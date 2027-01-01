@@ -148,7 +148,7 @@ export function CustomGoalCard({ dash }: { dash: Dashboard }) {
   const goal = useApp((s) => s.profile?.customGoal ?? null);
   const cg = dash.custom;
   if (!cg || !goal || cg.reached || cg.passed) return null;
-  const verdict = cg.aheadDays > 0 ? tn(cg.aheadDays, "You're {n} day ahead. Blooming lovely.", "You're {n} days ahead. Blooming lovely.") : cg.aheadDays < 0 ? tn(-cg.aheadDays, "You're {n} day behind.", "You're {n} days behind.") : t('Right on track.');
+  const verdict = cg.aheadDays > 0 ? tn(cg.aheadDays, "You're {n} day ahead. Blooming beautifully.", "You're {n} days ahead. Blooming beautifully.") : cg.aheadDays < 0 ? tn(-cg.aheadDays, "You're {n} day behind.", "You're {n} days behind.") : t('Right on track.');
   const one = (d: typeof cg.steps, colors: [string, string], label: string, icon: 'shoe-print' | 'flower') => (
     <View style={{ flex: 1, alignItems: 'center', gap: 8 }}>
       <Ring fraction={d.fraction} size={132} thickness={15} colors={colors} accessibilityLabel={t('{what}: {pct} percent, {n} to go', { what: label, pct: Math.floor(d.fraction * 100), n: fmt(d.remaining) })}>

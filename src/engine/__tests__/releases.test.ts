@@ -5,6 +5,7 @@ import app from '../../../app.json';
 import releases from '../../data/releases.json';
 import { compareBuilds, parseBuild } from '../version';
 import { change, withRelease } from '../../../tools/add-release';
+import { BRITISH } from '../../i18n/__tests__/british';
 
 describe("the What's New list", () => {
   it('starts with the version the app is at', () => {
@@ -21,6 +22,10 @@ describe("the What's New list", () => {
       expect(releases[i - 1].date >= r.date).toBe(true);
     });
     expect(releases[releases.length - 1].version).toBe('1.0.0');
+  });
+
+  it('is in US English', () => {
+    expect(releases.flatMap((r) => r.changes).map((c) => c.text).filter((text) => BRITISH.test(text))).toEqual([]);
   });
 
   it('sends nobody to GitHub, here or anywhere in the app', () => {

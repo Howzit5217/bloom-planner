@@ -3,6 +3,7 @@ import path from 'path';
 import bundled from '../../data/bloom-levels.json';
 import { DICTS, langFor, LANGS, pluralOne, setLang, t, tn } from '../core';
 import { taskText } from '../level-text';
+import { BRITISH } from './british';
 import { collectKeys, placeholders } from './keys';
 
 const keys = collectKeys(path.join(__dirname, '..', '..'));
@@ -19,6 +20,10 @@ describe('translations', () => {
   it('has no narrator: nothing says I, me, my, we, us or let’s', () => {
     const narrator = /\b(I|I'll|I'm|I've|I'd|me|my|mine|myself|we|we'll|we're|us|our|ours|let's)\b/i;
     expect([...keys.keys()].filter((k) => narrator.test(k))).toEqual([]);
+  });
+
+  it('is in US English', () => {
+    expect([...keys.keys()].filter((k) => BRITISH.test(k))).toEqual([]);
   });
 
   it('offers exactly the languages Pikmin Bloom does', () => {

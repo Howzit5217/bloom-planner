@@ -173,7 +173,7 @@ export function planNotifications(args: {
       if (isToday && (dash.loggedToday || reminderPassed)) continue;
       // What the plan asks of that day, to set against what the game shows.
       const target = targetOn(date);
-      pick = { date, hour: prefs.hour, minute: prefs.minute, kind: 'daily', title: t("How'd Today Go?"), body: target ? `${target}. ${t('Pop in your steps and flowers.')}` : t('Pop in your steps and flowers.') };
+      pick = { date, hour: prefs.hour, minute: prefs.minute, kind: 'daily', title: t("How'd Today Go?"), body: target ? `${target}. ${t('Add your steps and flowers.')}` : t('Add your steps and flowers.') };
     }
     out.push(pick);
   }

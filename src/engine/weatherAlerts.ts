@@ -184,7 +184,7 @@ export function planWeatherAlerts(args: { prefs: WeatherAlertPrefs; forecast: Al
       else if (storm) alert('storm', t('Storms Tomorrow'), t('Storms are forecast tomorrow. The plan already asks for less, so take it easy.'));
       else if (snow) alert('snow', t('Snow Tomorrow'), t('Snow is forecast tomorrow. Dress warm and watch your step.'));
       else if (heat) alert('heat', t('Hot Day Tomorrow'), t('Tomorrow feels like {temp}. Walk early or late, and bring water.', { temp: temp(day.feelsMax!) }));
-      else if (cold) alert('cold', t('Cold Day Tomorrow'), t('Tomorrow feels like {temp}. Wrap up warm for your walk.', { temp: temp(day.feelsMax!) }));
+      else if (cold) alert('cold', t('Cold Day Tomorrow'), t('Tomorrow feels like {temp}. Bundle up for your walk.', { temp: temp(day.feelsMax!) }));
     }
   }
   return out;
