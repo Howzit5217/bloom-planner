@@ -491,7 +491,7 @@ export default function Settings() {
       <Section title={t('Updates')} icon="update">
         {IS_WEB ? null : (
           <Toggle
-            label={t('Check GitHub for Updates')}
+            label={t('Check for Updates from Howzit Studio')}
             hint={t('Every few hours: new app versions and corrected level data. Nothing about you is sent.')}
             value={st.settings.updates.enabled}
             onChange={(b) =>

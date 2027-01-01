@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, Keyboard, Modal, Platform, Pressable, TextInput, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { Easing, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
@@ -135,15 +135,26 @@ function Panel({ visible, onClose, onGone, title, children, scroll = true }: Pro
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const onScroll = useAnimatedScrollHandler((e) => rail.track(e));
 
-  // Typing: the sheet rests on the keyboard while it's up, and comes back down with it. (The keyboard's
-  // height is from above the navigation bar, which the sheet's own foot already clears.)
+  // Typing: the sheet rests on the keyboard while it's up, and comes back down with it. It goes by where
+  // the keyboard's top is, less the edge the sheet's own foot already clears. (Not KeyboardAvoidingView:
+  // told of a change and of the keyboard going in one go, it left the sheet up in mid-air.)
   const lift = useSharedValue(0);
+  const under = useRef({ box: 0, top: null as number | null });
+  const rest = () => {
+    const { box, top } = under.current;
+    lift.set(withTiming(top == null ? 0 : Math.max(0, box - top - insets.bottom), FOLLOW));
+  };
+  const follow = useRef(rest);
+  useEffect(() => {
+    follow.current = rest;
+  });
   const room = useAnimatedStyle(() => ({ paddingBottom: lift.value }));
   useEffect(() => {
     if (Platform.OS === 'web') return;
     const ios = Platform.OS === 'ios';
     const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', (e) => {
-      lift.set(withTiming(e.endCoordinates.height, FOLLOW));
+      under.current.top = e.endCoordinates.screenY;
+      follow.current();
       // Once it's there, the box being typed in scrolls clear of the keyboard.
       setTimeout(() => {
         const input = TextInput.State.currentlyFocusedInput() as unknown as { measureInWindow?: (cb: (x: number, y: number, w: number, h: number) => void) => void } | null;
@@ -153,15 +164,25 @@ function Panel({ visible, onClose, onGone, title, children, scroll = true }: Pro
         });
       }, FOLLOW.duration + 60);
     });
-    const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => lift.set(withTiming(0, FOLLOW)));
+    const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => {
+      under.current.top = null;
+      follow.current();
+    });
     return () => {
       show.remove();
       hide.remove();
     };
-  }, [lift, rail, scrollRef]);
+  }, [rail, scrollRef]);
 
   return (
-    <Animated.View pointerEvents={visible ? 'auto' : 'none'} style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'flex-end' }, room]}>
+    <Animated.View
+      pointerEvents={visible ? 'auto' : 'none'}
+      onLayout={(e) => {
+        under.current.box = e.nativeEvent.layout.height;
+        if (under.current.top != null) rest();
+      }}
+      style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'flex-end' }, room]}
+    >
       <Animated.View style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.scrim }, scrim]}>
         <Pressable accessibilityLabel={t('Close')} accessibilityRole="button" style={{ flex: 1 }} onPress={onClose} />
       </Animated.View>

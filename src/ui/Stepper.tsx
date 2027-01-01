@@ -1,5 +1,5 @@
 import { startTransition, useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Keyboard, Platform, Pressable, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 // The gesture handler's own text box: a touch starting on it still pulls the page down to refresh
 // (Android's own box stopped that) and scrolls the page; a tap focuses it.
@@ -39,6 +39,13 @@ export function Stepper({ label, value, min, max, onChange, size = 72, hint = tr
   const { c } = useTheme();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(String(value));
+  // The keyboard lowered with the back button leaves the box being typed in: it lets go then, and the
+  // number typed is taken.
+  useEffect(() => {
+    if (!editing || Platform.OS === 'web') return;
+    const sub = Keyboard.addListener('keyboardDidHide', () => Keyboard.dismiss());
+    return () => sub.remove();
+  }, [editing]);
   const clamp = (v: number) => Math.min(max, Math.max(min, v));
   const negative = min < 0;
   // As wide as any number in the range gets, so the number never changes size as it changes.

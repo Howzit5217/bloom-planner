@@ -21,15 +21,16 @@ export const dropSheet = (id: string) => {
 export const sheetUp = () => useLayer.getState().sheets.length > 0;
 export const useSheetUp = () => useLayer((s) => s.sheets.length > 0);
 
-/** The sheets themselves, last in the app so they cover everything else. */
+/**
+ * The sheet on show, last in the app so it covers everything else. One at a time: another that opens
+ * meanwhile (an update found while yesterday is being logged) waits until this one has gone.
+ */
 export function SheetLayer() {
-  const sheets = useLayer((s) => s.sheets);
-  if (!sheets.length) return null;
+  const sheet = useLayer((s) => s.sheets[0]);
+  if (!sheet) return null;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-      {sheets.map((s) => (
-        <Fragment key={s.id}>{s.node}</Fragment>
-      ))}
+      <Fragment key={sheet.id}>{sheet.node}</Fragment>
     </View>
   );
 }

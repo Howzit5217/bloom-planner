@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
+import { Keyboard, Platform, Pressable, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInLeft, FadeInRight, FadeInUp, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DEFAULT_MANUAL_RATES, type ClimateCache, type TempLimits } from '@/engine/climate';
@@ -553,14 +553,20 @@ export function Wizard() {
   // were on the screen, and the keyboard covers them (no jumping above it, no fading away).
   const [keyboardUp, setKeyboardUp] = useState(false);
   const [keyboardH, setKeyboardH] = useState(0);
+  // Where its top is on the screen, and how tall the page is: what it covers is room left at the foot. (Not
+  // KeyboardAvoidingView: told of a change and of the keyboard going in one go, it stayed up.)
+  const [keysTop, setKeysTop] = useState<number | null>(null);
+  const [pageH, setPageH] = useState(0);
   useEffect(() => {
     const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', (e) => {
       setKeyboardUp(true);
       setKeyboardH(e.endCoordinates?.height ?? 0);
+      setKeysTop(e.endCoordinates?.screenY ?? null);
     });
     const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => {
       setKeyboardUp(false);
       setKeyboardH(0);
+      setKeysTop(null);
     });
     return () => {
       show.remove();
@@ -631,6 +637,7 @@ export function Wizard() {
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas }} onLayout={(e) => {
       const h = e.nativeEvent.layout.height;
+      setPageH(h);
       setRootH((prev) => (atRest(prev, h) ? h : prev));
     }}>
       {(step === 0 ? welcomeSprig > 0 : sprigH >= sprigMin) && restBox.h > 0 ? (
@@ -640,7 +647,7 @@ export function Wizard() {
           </View>
         </Animated.View>
       ) : null}
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <View style={{ flex: 1, paddingBottom: keysTop == null ? 0 : Math.max(0, pageH - keysTop) }}>
         <View style={{ height: insets.top + 18 }} />
         <View style={{ flex: 1 }} onLayout={(e) => {
           const { y, height } = e.nativeEvent.layout;
@@ -669,7 +676,7 @@ export function Wizard() {
             </T>
           ) : null}
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </View>
   );
 }

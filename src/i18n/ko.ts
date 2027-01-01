@@ -64,7 +64,7 @@ export const ko: Dict = {
   "Cancel": "취소",
   "Change place": "장소 변경",
   "Change the goal": "목표 변경",
-  "Check GitHub for Updates": "GitHub에서 업데이트 확인",
+  "Check for Updates from Howzit Studio": "Howzit Studio 업데이트 확인",
   "Check now": "지금 확인",
   "Checked in the game.": "게임에서 확인했어요.",
   "Checking…": "확인 중…",

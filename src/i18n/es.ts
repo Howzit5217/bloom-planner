@@ -64,7 +64,7 @@ export const es: Dict = {
   "Cancel": "Cancelar",
   "Change place": "Cambiar de lugar",
   "Change the goal": "Cambiar el objetivo",
-  "Check GitHub for Updates": "Buscar actualizaciones en GitHub",
+  "Check for Updates from Howzit Studio": "Buscar actualizaciones de Howzit Studio",
   "Check now": "Comprobar ahora",
   "Checked in the game.": "Comprobado en el juego.",
   "Checking…": "Comprobando…",

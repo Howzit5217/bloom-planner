@@ -64,7 +64,7 @@ export const zhHant: Dict = {
   "Cancel": "取消",
   "Change place": "更換地點",
   "Change the goal": "更改目標",
-  "Check GitHub for Updates": "在 GitHub 檢查更新",
+  "Check for Updates from Howzit Studio": "檢查 Howzit Studio 的更新",
   "Check now": "立即檢查",
   "Checked in the game.": "已在遊戲中確認。",
   "Checking…": "檢查中…",

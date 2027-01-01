@@ -64,7 +64,7 @@ export const ja: Dict = {
   "Cancel": "キャンセル",
   "Change place": "場所を変更",
   "Change the goal": "目標を変更",
-  "Check GitHub for Updates": "GitHub でアップデートを確認",
+  "Check for Updates from Howzit Studio": "Howzit Studio のアップデートを確認",
   "Check now": "今すぐ確認",
   "Checked in the game.": "ゲームで確認済み。",
   "Checking…": "確認中…",

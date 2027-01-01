@@ -64,7 +64,7 @@ export const ptBR: Dict = {
   "Cancel": "Cancelar",
   "Change place": "Trocar de lugar",
   "Change the goal": "Mudar a meta",
-  "Check GitHub for Updates": "Procurar atualizações no GitHub",
+  "Check for Updates from Howzit Studio": "Procurar atualizações do Howzit Studio",
   "Check now": "Verificar agora",
   "Checked in the game.": "Conferido no jogo.",
   "Checking…": "Verificando…",
