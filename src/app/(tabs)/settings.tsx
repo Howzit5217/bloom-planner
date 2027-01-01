@@ -341,9 +341,9 @@ export default function Settings() {
           <>
             <LinkRow label={t('Edit months by hand')} onPress={() => router.push('/seasons')} />
             <View style={{ gap: 6 }}>
-              <T v="smallBold">{t('How Tough Are You?')}</T>
+              <T v="smallBold">{t('What Weather Do You Ride In?')}</T>
               <Segmented<ThresholdPreset>
-                label={t('Weather threshold')}
+                label={t('What Weather Do You Ride In?')}
                 value={st.settings.preset}
                 onChange={(p) => void st.setPreset(p)}
                 options={(['fair', 'normal', 'all'] as const).map((k) => ({
