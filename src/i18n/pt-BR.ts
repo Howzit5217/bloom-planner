@@ -530,6 +530,7 @@ export const ptBR: Dict = {
   "In the forecast, each day goes by its hours: {n} good hours of daylight make a full day, so a shower, a hot afternoon or a gusty hour takes only its share.": "Na previsão, cada dia conta pelas suas horas: {n} horas boas de luz formam um dia inteiro, então uma pancada de chuva, uma tarde quente ou uma hora de vento tira só a sua parte.",
   "Only part of today is fit for a ride, so the plan asks for fewer flowers. The other days make up the difference.": "Só parte do dia serve para pedalar, então o plano pede menos flores. Os outros dias compensam a diferença.",
   "Rain is likely from about {from} to {to}. Head out before or after it.": "Chuva provável das {from} às {to}, mais ou menos. Saia antes ou depois.",
+  "The weather hasn't come through yet. It shows here as soon as it does.": "O clima ainda não chegou. Ele aparece aqui assim que chegar.",
   "Weather Alerts": "Alertas do tempo",
   "Weather Lookup Didn't Work": "A consulta do clima não funcionou",
   "Weather alerts": "Alertas do tempo",

@@ -407,6 +407,7 @@ export function WeekCard({ dash }: { dash: Dashboard }) {
   const bikes = dash.rates.bikes;
   // The weather shown is the latest forecast, the same Skydial shows; the steps and flowers are the plan's.
   const weather = useShownWeather();
+  const placed = useApp((s) => !!s.location);
   const hasWeather = !!weather && dash.week.some((d) => weather.day[d.date]);
   const anyRain = dash.week.some((d) => (weather?.day[d.date]?.precipChance ?? 0) >= SHOWN_CHANCE);
   const f = useTempF();
@@ -488,7 +489,11 @@ export function WeekCard({ dash }: { dash: Dashboard }) {
           </View>
         ) : null}
       </View>
-      {hasWeather ? null : (
+      {hasWeather ? null : placed ? (
+        <T v="caption" soft center>
+          {t("The weather hasn't come through yet. It shows here as soon as it does.")}
+        </T>
+      ) : (
         <Pressable accessibilityRole="button" onPress={() => router.push('/location')} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 40 }}>
           <Icon name="weather-partly-cloudy" size={18} color={c.leafDeep} />
           <T v="smallBold" color={c.leafDeep}>

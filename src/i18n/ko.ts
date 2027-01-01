@@ -530,6 +530,7 @@ export const ko: Dict = {
   "In the forecast, each day goes by its hours: {n} good hours of daylight make a full day, so a shower, a hot afternoon or a gusty hour takes only its share.": "예보에서는 하루를 시간별로 봐요. 낮에 좋은 시간이 {n}시간이면 온전한 하루라서, 소나기나 더운 오후, 바람 센 한 시간은 그만큼만 빠져요.",
   "Only part of today is fit for a ride, so the plan asks for fewer flowers. The other days make up the difference.": "오늘은 일부 시간만 자전거 타기에 좋아서 계획이 꽃을 덜 요구해요. 다른 날이 차이를 메워요.",
   "Rain is likely from about {from} to {to}. Head out before or after it.": "{from}쯤부터 {to}쯤까지 비가 올 것 같아요. 그 전이나 후에 나가세요.",
+  "The weather hasn't come through yet. It shows here as soon as it does.": "날씨가 아직 도착하지 않았어요. 도착하는 대로 여기에 보여요.",
   "Weather Alerts": "날씨 알림",
   "Weather Lookup Didn't Work": "날씨 조회에 실패했어요",
   "Weather alerts": "날씨 알림",

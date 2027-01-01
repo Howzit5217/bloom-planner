@@ -530,6 +530,7 @@ export const zhHant: Dict = {
   "In the forecast, each day goes by its hours: {n} good hours of daylight make a full day, so a shower, a hot afternoon or a gusty hour takes only its share.": "在預報中，每天按小時計算：白天有 {n} 個小時天氣合適就算完整的一天，所以一場陣雨、一個炎熱的下午或一小時強風只扣掉相應的部分。",
   "Only part of today is fit for a ride, so the plan asks for fewer flowers. The other days make up the difference.": "今天只有部分時間適合騎車，所以計畫要求的花會少一些，其他日子會補上差額。",
   "Rain is likely from about {from} to {to}. Head out before or after it.": "大約 {from} 到 {to} 可能下雨。請在此之前或之後出門。",
+  "The weather hasn't come through yet. It shows here as soon as it does.": "天氣還沒有傳來，一收到就會顯示在這裡。",
   "Weather Alerts": "天氣提醒",
   "Weather Lookup Didn't Work": "天氣查詢失敗",
   "Weather alerts": "天氣提醒",

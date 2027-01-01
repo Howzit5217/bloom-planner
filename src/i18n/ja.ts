@@ -530,6 +530,7 @@ export const ja: Dict = {
   "In the forecast, each day goes by its hours: {n} good hours of daylight make a full day, so a shower, a hot afternoon or a gusty hour takes only its share.": "予報では、1日を時間ごとに見ます。日中に良い時間が{n}時間あれば丸1日分なので、にわか雨や暑い午後、風の強い1時間は、その分だけを差し引きます。",
   "Only part of today is fit for a ride, so the plan asks for fewer flowers. The other days make up the difference.": "今日は自転車に向く時間が一部だけなので、計画の花は少なめです。ほかの日が差を埋めます。",
   "Rain is likely from about {from} to {to}. Head out before or after it.": "{from}ごろから{to}ごろまで雨の見込みです。その前か後に出かけましょう。",
+  "The weather hasn't come through yet. It shows here as soon as it does.": "天気はまだ届いていません。届きしだい、ここに表示されます。",
   "Weather Alerts": "天気のお知らせ",
   "Weather Lookup Didn't Work": "天気の取得に失敗しました",
   "Weather alerts": "天気のお知らせ",

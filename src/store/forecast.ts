@@ -32,8 +32,11 @@ interface ForecastState {
   loaded: boolean;
   /** The saved forecast, read at startup with the rest of the app's data, so the first plan shown already follows it. */
   seed: (saved: SavedForecast | null, place: Place | null) => void;
-  refresh: (place: Place | null, judge?: Judge) => Promise<void>;
+  refresh: (place: Place | null, judge?: Judge, tries?: number) => Promise<void>;
 }
+
+/** One that didn't come through is asked for again this soon, a few times, before the next half hour's. */
+const RETRY_MS = [10_000, 30_000, 60_000];
 
 /** Counts the forecasts asked for, so only the latest one's answer is kept. */
 let asked = 0;
@@ -56,7 +59,7 @@ export const useForecast = create<ForecastState>((set, get) => ({
   saved: null,
   loaded: false,
   seed: (saved, place) => set({ loaded: true, saved, ...(usable(saved, place) ? { days: saved.days, fresh: shown(saved) } : { days: null, fresh: null }) }),
-  refresh: async (place, judge) => {
+  refresh: async (place, judge, tries = 0) => {
     if (!get().loaded) {
       const saved = await db.kvGet<SavedForecast>('forecast').catch(() => null);
       set({ loaded: true, saved });
@@ -83,6 +86,10 @@ export const useForecast = create<ForecastState>((set, get) => ({
       await db.kvSet('forecast', next).catch(() => {});
     } catch {
       // Offline or the service is down: the last forecast (or the months' usual weather) stands in.
+      if (ask !== asked || tries >= RETRY_MS.length) return;
+      setTimeout(() => {
+        if (ask === asked) void get().refresh(place, judge, tries + 1);
+      }, RETRY_MS[tries]);
     }
   },
 }));

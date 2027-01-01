@@ -530,6 +530,7 @@ export const fr: Dict = {
   "In the forecast, each day goes by its hours: {n} good hours of daylight make a full day, so a shower, a hot afternoon or a gusty hour takes only its share.": "Dans les prévisions, chaque jour compte par ses heures : {n} bonnes heures de jour font une journée complète, donc une averse, un après-midi chaud ou une heure venteuse n'en prend que sa part.",
   "Only part of today is fit for a ride, so the plan asks for fewer flowers. The other days make up the difference.": "Une partie seulement de la journée se prête au vélo, donc le plan demande moins de fleurs. Les autres jours compensent.",
   "Rain is likely from about {from} to {to}. Head out before or after it.": "Pluie probable de {from} à {to} environ. Sortez avant ou après.",
+  "The weather hasn't come through yet. It shows here as soon as it does.": "La météo n'est pas encore arrivée. Elle s'affichera ici dès que possible.",
   "Weather Alerts": "Alertes météo",
   "Weather Lookup Didn't Work": "La recherche météo n'a pas fonctionné",
   "Weather alerts": "Alertes météo",

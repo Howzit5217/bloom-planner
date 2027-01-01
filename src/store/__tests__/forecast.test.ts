@@ -67,6 +67,19 @@ describe('the plan forecast', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('asks again soon when a forecast does not come through, a few times', async () => {
+    fetchMock.mockRejectedValue(new Error('slow'));
+    await useForecast.getState().refresh(place);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    for (const ms of [10_000, 30_000, 60_000, 600_000]) await jest.advanceTimersByTimeAsync(ms);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    // And it shows as soon as one does.
+    const late = [day('2026-11-11', 10)];
+    fetchMock.mockResolvedValue(late);
+    await useForecast.getState().refresh(place);
+    expect(useForecast.getState().fresh).toBe(late);
+  });
+
   it('fetches again for a new place', async () => {
     useForecast.getState().seed(saved(new Date(2026, 10, 11, 8, 0)), place);
     fetchMock.mockResolvedValue([day('2026-11-11', 10)]);
