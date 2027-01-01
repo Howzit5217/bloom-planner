@@ -553,8 +553,9 @@ export function Wizard() {
   // were on the screen, and the keyboard covers them (no jumping above it, no fading away).
   const [keyboardUp, setKeyboardUp] = useState(false);
   const [keyboardH, setKeyboardH] = useState(0);
-  // Where its top is on the screen, and how tall the page is: what it covers is room left at the foot. (Not
-  // KeyboardAvoidingView: told of a change and of the keyboard going in one go, it stayed up.)
+  // Where its top is on the screen, and how tall the page is: what it covers is room left at the foot,
+  // less the edge the foot already clears. (Not KeyboardAvoidingView: told of a change and of the
+  // keyboard going in one go, it stayed up.)
   const [keysTop, setKeysTop] = useState<number | null>(null);
   const [pageH, setPageH] = useState(0);
   useEffect(() => {
@@ -647,7 +648,7 @@ export function Wizard() {
           </View>
         </Animated.View>
       ) : null}
-      <View style={{ flex: 1, paddingBottom: keysTop == null ? 0 : Math.max(0, pageH - keysTop) }}>
+      <View style={{ flex: 1, paddingBottom: keysTop == null ? 0 : Math.max(0, pageH - keysTop - insets.bottom) }}>
         <View style={{ height: insets.top + 18 }} />
         <View style={{ flex: 1 }} onLayout={(e) => {
           const { y, height } = e.nativeEvent.layout;
