@@ -5,6 +5,7 @@ import { Platform, View } from 'react-native';
 import { fmt, fmtHours } from '@/engine/format';
 import { newsLine } from '@/engine/releaseNotes';
 import { severeName } from '@/engine/severe';
+import { severeKinds } from '@/engine/weatherPlan';
 import { HomeHeader, MilestoneCard, PaceCard, RingsCard, showsMilestoneCard, showsTimeCard, showsWeekCard, StreakCard, TimeCard, WeekCard } from '@/features/home/Cards';
 import { CustomGoalCard, NewGoalCard, showsCustomGoal, showsNewGoal } from '@/features/home/NewGoal';
 import { keptExtremeKey } from '@/features/shared/Difficulty';
@@ -16,7 +17,7 @@ import { updateLabel } from '@/features/shared/UpdatePrompt';
 import { useUpdateInstall } from '@/services/installUpdate';
 import { requestPermission } from '@/services/notifications';
 import { DOWNLOAD_PAGE, isNewerThanThisBuild } from '@/services/updates';
-import { useApp, useDashboard } from '@/store/app';
+import { useApp, useDashboard, useShownWeather } from '@/store/app';
 import { Banner } from '@/ui/Banner';
 import { Reveal } from '@/ui/Reveal';
 import { useBloom } from '@/ui/bloom';
@@ -28,6 +29,7 @@ import { useT } from '@/i18n';
 export default function Home() {
   const { t } = useT();
   const dash = useDashboard();
+  const weather = useShownWeather();
   const settings = useApp((s) => s.settings);
   const profile = useApp((s) => s.profile);
   const updateSettings = useApp((s) => s.updateSettings);
@@ -88,7 +90,7 @@ export default function Home() {
       ),
     });
   // Severe weather today or tomorrow: what's coming, and that the plan already asks less of that day.
-  const severeDay = dash.week.slice(0, 2).find((d) => d.severe.length && !d.logged);
+  const severeDay = dash.week.slice(0, 2).find((d) => !d.logged && weather?.why[d.date]?.walk === 'severe');
   const severeKey = severeDay ? `severe-${severeDay.date}` : '';
   if (severeDay && !dismissed[severeKey])
     banners.push({
@@ -98,7 +100,7 @@ export default function Home() {
           icon="alert"
           tone="alert"
           title={severeDay.date === dash.today ? t('Severe Weather Today') : t('Severe Weather Tomorrow')}
-          text={t('{what} in the forecast. Stay safe: that day asks for very little, and other days make up the difference.', { what: severeName(severeDay.severe[0], t) })}
+          text={t('{what} in the forecast. Stay safe: that day asks for very little, and other days make up the difference.', { what: severeName(severeKinds(weather!.day[severeDay.date])[0], t) })}
           onDismiss={fold('severe', () => dismiss(severeKey))}
         />
       ),

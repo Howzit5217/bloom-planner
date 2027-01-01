@@ -3,9 +3,9 @@ import { create } from 'zustand';
 import bundledJson from '@/data/bloom-levels.json';
 import { PRESETS, seasonRatesFromClimate, walkRatesFromClimate, type ClimateCache } from '@/engine/climate';
 import { DEFAULT_WEATHER_ALERTS, type WeatherAlertPrefs } from '@/engine/weatherAlerts';
-import { DEFAULT_LIMITS, forecastWeights, walkFallback, type ForecastWeatherDay, type TempLimits } from '@/engine/weatherPlan';
+import { DEFAULT_LIMITS, forecastWeights, walkFallback, type ForecastWeatherDay, type ForecastWeights, type TempLimits } from '@/engine/weatherPlan';
 import { useForecast, type SavedForecast } from './forecast';
-import { todayKey, type DayKey } from '@/engine/dates';
+import { addDaysKey, todayKey, type DayKey } from '@/engine/dates';
 import { makeReq, overridesKey, parseLevelTable } from '@/engine/levels';
 import { replayLog } from '@/engine/progress';
 import { DEFAULT_RHYTHM, easyDaysOf, makeRhythm, type RhythmPrefs } from '@/engine/rhythm';
@@ -292,7 +292,7 @@ export const useApp = create<AppState>((set, get) => ({
     else await db.kvDelete('climate');
     set({ location, climate });
     // A new place: its forecast now, not at the next start.
-    void useForecast.getState().refresh(location);
+    void useForecast.getState().refresh(location, judgeToday);
     if (climate) await get().setSeasonRates(seasonRatesFromClimate(climate, get().settings.preset, get().settings.limits));
   },
 
@@ -302,7 +302,7 @@ export const useApp = create<AppState>((set, get) => ({
     const location: PlayLocation = { ...prev, latitude, longitude, label, timezone, elevation: null };
     await db.kvSet('location', location);
     set({ location });
-    void useForecast.getState().refresh(location);
+    void useForecast.getState().refresh(location, judgeToday);
   },
 
   setNightSky: async (bortle) => {
@@ -412,6 +412,24 @@ export function useDashboard(): Dashboard | null {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [key],
   );
+}
+
+/** Today's weather as the plan sees it: when this changes, so does the plan (store/forecast). */
+export function judgeToday(days: ForecastWeatherDay[]): string {
+  const { settings, profile, today } = useApp.getState();
+  const { why } = forecastWeights(days, PRESETS[settings.preset], settings.limits, !!profile?.rates.treadmillAvailable, today);
+  // And a day of severe weather coming up, or called off: that's in the plan at once too.
+  const severe = Object.keys(why).filter((d) => d !== today && d <= addDaysKey(today, 6) && why[d].walk === 'severe');
+  return [why[today]?.walk, why[today]?.ride, ...severe].join(' ');
+}
+
+/** The latest forecast by date, as it's shown: each day's weather, and what it means for walking and riding. */
+export function useShownWeather(): Pick<ForecastWeights, 'day' | 'why'> | null {
+  const fresh = useForecast((s) => s.fresh);
+  const preset = useApp((s) => s.settings.preset);
+  const limits = useApp((s) => s.settings.limits);
+  const today = useApp((s) => s.today);
+  return useMemo(() => (fresh?.length ? forecastWeights(fresh, PRESETS[preset], limits, false, today) : null), [fresh, preset, limits, today]);
 }
 
 type DashboardSource = Pick<AppState, 'profile' | 'entries' | 'entriesRev' | 'overrides' | 'seasonRates' | 'table' | 'today' | 'climate'> & Pick<Settings, 'limits' | 'preset' | 'plan'>;

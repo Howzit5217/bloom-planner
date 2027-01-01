@@ -1,19 +1,19 @@
 import { fetchPlanForecast } from '@/services/climateApi';
 import { useForecast, type SavedForecast } from '../forecast';
 
-jest.mock('@/services/climateApi', () => ({ fetchPlanForecast: jest.fn() }));
+jest.mock('@/services/climateApi', () => ({ fetchPlanForecast: jest.fn(), WEATHER_FRESH: 30 * 60_000, WEATHER_KEPT: 6 * 3600_000 }));
 jest.mock('@/storage/db', () => ({ kvGet: jest.fn(async () => null), kvSet: jest.fn(async () => {}) }));
 
 const fetchMock = fetchPlanForecast as jest.MockedFunction<typeof fetchPlanForecast>;
-const place = { latitude: 40, longitude: -90, timezone: 'America/Chicago' };
-const day = (date: string, precipChance: number) => ({ date, precipChance }) as unknown as SavedForecast['days'][number];
+const place = { latitude: 40, longitude: -90 };
+const day = (date: string, precipChance: number) => ({ date, precipChance, hours: {} }) as unknown as SavedForecast['days'][number];
 const saved = (at: Date, days = [day('2026-11-11', 20)]): SavedForecast => ({ days, at: at.getTime(), latitude: place.latitude, longitude: place.longitude });
 
 describe('the plan forecast', () => {
   beforeEach(() => {
     jest.useFakeTimers({ now: new Date(2026, 10, 11, 15, 0) });
     fetchMock.mockReset();
-    useForecast.setState({ days: null, saved: null, loaded: false });
+    useForecast.setState({ days: null, fresh: null, saved: null, loaded: false });
   });
   afterEach(() => jest.useRealTimers());
 
@@ -23,12 +23,36 @@ describe('the plan forecast', () => {
     expect(useForecast.getState().days).toBe(s.days);
   });
 
-  it("keeps the day's first forecast all day, so the target holds still", async () => {
+  it("keeps the day's first forecast for the plan, and shows the latest", async () => {
     const s = saved(new Date(2026, 10, 11, 8, 0));
+    const later = [day('2026-11-11', 30)];
+    fetchMock.mockResolvedValue(later);
     useForecast.getState().seed(s, place);
-    await useForecast.getState().refresh(place);
-    expect(fetchMock).not.toHaveBeenCalled();
+    // The same weather for today's plan: the target holds still.
+    await useForecast.getState().refresh(place, () => 'good good');
     expect(useForecast.getState().days).toBe(s.days);
+    expect(useForecast.getState().fresh).toBe(later);
+    // Asked for again only after half an hour.
+    await useForecast.getState().refresh(place, () => 'good good');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    jest.setSystemTime(new Date(2026, 10, 11, 15, 31));
+    await useForecast.getState().refresh(place, () => 'good good');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("takes the new forecast into the plan when today's weather has turned", async () => {
+    const s = saved(new Date(2026, 10, 11, 8, 0));
+    const turned = [day('2026-11-11', 90)];
+    fetchMock.mockResolvedValue(turned);
+    useForecast.getState().seed(s, place);
+    await useForecast.getState().refresh(place, (d) => (d[0].precipChance! > 50 ? 'rain' : 'good'));
+    expect(useForecast.getState().days).toBe(turned);
+  });
+
+  it('shows the plan\'s own forecast once the latest is too old to be the weather', () => {
+    const s = { ...saved(new Date(2026, 10, 11, 7, 0)), fresh: [day('2026-11-11', 50)], freshAt: new Date(2026, 10, 11, 8, 0).getTime() };
+    useForecast.getState().seed(s, place);
+    expect(useForecast.getState().fresh).toBe(s.days);
   });
 
   it("fetches the day's forecast once, the last one standing in until then", async () => {

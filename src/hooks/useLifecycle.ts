@@ -7,11 +7,11 @@ import { msUntilMidnight, todayKey } from '@/engine/dates';
 import { planNotifications, type PlannedNotification } from '@/engine/notifyPlan';
 import { fmtTemp, usesF } from '@/engine/units';
 import { planWeatherAlerts, type AlertForecast, type WeatherAlert } from '@/engine/weatherAlerts';
-import { fetchAlertForecast, fetchClimate, fetchForecast } from '@/services/climateApi';
+import { fetchAlertForecast, fetchClimate, fetchForecast, WEATHER_FRESH } from '@/services/climateApi';
 import { applySchedule, cancelAll } from '@/services/notifications';
 import { clearDownloadedUpdates } from '@/services/installUpdate';
 import { checkForAppUpdate, fetchLatestLevelData } from '@/services/updates';
-import { dashboardFor, useApp, useDashboard } from '@/store/app';
+import { dashboardFor, useApp, useDashboard, judgeToday } from '@/store/app';
 import { useForecast } from '@/store/forecast';
 import { fmtClock } from '@/ui/TimeWheel';
 import { setLang, t, tn } from '@/i18n';
@@ -56,7 +56,8 @@ export function useLifecycle() {
       void checkAppUpdateIfDue();
       // Following the phone: where it is now.
       void followLocation();
-      // And the weather alerts from a fresh forecast once the last is an hour old.
+      // The weather, once the last forecast is half an hour old, and the alerts from it.
+      void useForecast.getState().refresh(useApp.getState().location, judgeToday);
       if (weatherAlertsDue()) void scheduleNotifications();
     }, POLL_EVERY);
     return () => {
@@ -85,12 +86,11 @@ export function useLifecycle() {
   }, [key, notif.enabled, notif.hour, notif.minute, notif.nudges, notif.behind, notif.milestones, weather.enabled, weather.forecast, weather.hour, weather.minute, weather.uv, weather.rain, weather.severe, where, tempUnit]);
 }
 
-let forecastCache: { at: number; days: Awaited<ReturnType<typeof fetchForecast>> } | null = null;
-/** The alerts' forecast, an hour at most: rain an hour off needs a fresh look. */
+/** The alerts' forecast, as fresh as the weather shown. */
 let alertCache: { at: number; key: string; forecast: AlertForecast } | null = null;
-const ALERT_FRESH = 3600 * 1000;
+const ALERT_FRESH = WEATHER_FRESH;
 
-/** The weather alerts are on and their forecast is an hour old (or not fetched yet). */
+/** The weather alerts are on and their forecast is half an hour old (or not fetched yet). */
 const weatherAlertsDue = () => {
   const st = useApp.getState();
   return st.settings.weatherAlerts.enabled && !!st.location && (!alertCache || Date.now() - alertCache.at >= ALERT_FRESH);
@@ -106,7 +106,7 @@ async function weatherAlertPlan(): Promise<WeatherAlert[]> {
   let forecast = alertCache && alertCache.key === key && Date.now() - alertCache.at < ALERT_FRESH ? alertCache.forecast : null;
   if (!forecast) {
     try {
-      forecast = await fetchAlertForecast(loc.latitude, loc.longitude, loc.timezone);
+      forecast = await fetchAlertForecast(loc.latitude, loc.longitude);
       alertCache = { at: Date.now(), key, forecast };
     } catch {
       // Offline: the last forecast, if it's from today at all.
@@ -164,15 +164,7 @@ async function scheduleOnce() {
   // The same one Home shows, already worked out when it is (see dashboardFor).
   const dash = dashboardFor({ ...st, today: todayKey(), limits, preset, plan: rhythm }, useForecast.getState().days);
   if (!dash) return;
-  let forecast = forecastCache && Date.now() - forecastCache.at < 3 * 3600 * 1000 ? forecastCache.days : [];
-  if (!forecast.length && st.location && prefs.nudges) {
-    try {
-      forecast = await fetchForecast(st.location.latitude, st.location.longitude, st.location.timezone);
-      forecastCache = { at: Date.now(), days: forecast };
-    } catch {
-      forecast = [];
-    }
-  }
+  const forecast = st.location && prefs.nudges ? await fetchForecast(st.location.latitude, st.location.longitude).catch(() => []) : [];
   const plan: PlannedNotification[] = planNotifications({ prefs, dash, seasonRates: st.seasonRates.map((r) => r.rideable), forecast, preset: st.settings.preset, limits: st.settings.limits, now: new Date(), text: { t, tn } });
   await applySchedule([...plan, ...weather]).catch(() => {});
   // Record caps (behind once a week, nudges twice a week, milestone once per level).
@@ -208,11 +200,11 @@ async function housekeeping() {
   const st = useApp.getState();
   if (!st.profile) return;
   await checkAppUpdateIfDue();
-  // The weather alerts, from a forecast at most an hour old.
+  // The weather alerts, from a forecast at most half an hour old.
   if (weatherAlertsDue()) void scheduleNotifications();
-  // The next 16 days' weather for the plan (every few hours).
+  // The next 16 days' weather (every half hour).
   const loc = st.location;
-  void useForecast.getState().refresh(loc);
+  void useForecast.getState().refresh(loc, judgeToday);
   // Once a year, quietly on wifi: refresh the climate baseline. An older history (without the
   // feels-like highs the heat limits need) is fetched again once, on any connection.
   const old = !!st.climate && st.climate.v !== 3;

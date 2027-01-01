@@ -12,11 +12,12 @@ import { stepsStartOver } from '@/engine/levels';
 import { questOf } from '@/engine/quest';
 import type { Dashboard } from '@/engine/summary';
 import type { DayEntry, OutMode } from '@/engine/types';
+import type { DayVerdict } from '@/engine/weatherPlan';
 import { dropDraft, draftFor, keepDraft } from '@/features/home/dayDrafts';
 import { QUEST_ICON, questToGoLabel } from '@/features/shared/quest';
 import { ScreenshotButton } from '@/features/shared/ScreenshotButton';
 import { deleteQuietly, type ShotSource } from '@/services/pikmin';
-import { useApp } from '@/store/app';
+import { useApp, useShownWeather } from '@/store/app';
 import { useTheme } from '@/theme/theme';
 import { font, radius } from '@/theme/tokens';
 import { Card } from '@/ui/Card';
@@ -29,9 +30,13 @@ import { PetalBurst } from '@/ui/skia/PetalBurst';
 import { Stepper } from '@/ui/Stepper';
 import { Reveal } from '@/ui/Reveal';
 import { T } from '@/ui/T';
+import { fmtClock } from '@/ui/TimeWheel';
 import { Toggle } from '@/ui/Toggle';
 import { useT } from '@/i18n';
 import { taskText } from '@/i18n/level-text';
+
+/** What keeps a day from being a full riding day. */
+const RIDE_ICON: Partial<Record<DayVerdict, IconName>> = { hot: 'thermometer-high', cold: 'snowflake', wind: 'weather-windy', snow: 'weather-snowy', storm: 'weather-lightning-rainy', wet: 'weather-pouring', rain: 'weather-rainy' };
 
 interface Props {
   dash: Dashboard;
@@ -195,7 +200,11 @@ function DayCard({ dash, date, levelUpRequest, onPickDay, bare, onSaved }: Props
   const targetLine = plainTarget && easyToday ? `${t('Easy day.')} ${plainTarget}` : plainTarget;
   // The forecast cut today down: say why, so a smaller target makes sense.
   const wt = dash.weather?.today;
-  const rideBad = dash.rates.bikes && wt && wt.ride !== 'good';
+  const rideBad = dash.rates.bikes && !!wt && wt.rideShare === 0;
+  const ridePart = dash.rates.bikes && !!wt && wt.ride !== 'good' && !rideBad;
+  // Rain with enough dry hours round it changes nothing asked: only when it comes is worth saying.
+  const rain = useShownWeather()?.day[dash.today]?.hours?.rain ?? null;
+  const spell = rain && rain[1] > new Date().getHours() ? rain : null;
   const weatherLine: { icon: IconName; text: string } | null = !wt
     ? null
     : wt.walk === 'severe'
@@ -212,8 +221,12 @@ function DayCard({ dash, date, levelUpRequest, onPickDay, bare, onSaved }: Props
           : wt.walk !== 'good'
             ? { icon: 'weather-pouring', text: t('Rough weather today, so the plan asks for less walking.') }
           : rideBad
-            ? { icon: wt.ride === 'hot' ? 'thermometer-high' : wt.ride === 'cold' ? 'snowflake' : 'weather-rainy', text: t('Not a riding day: the flowers move to better days.') }
-            : null;
+            ? { icon: RIDE_ICON[wt.ride] ?? 'weather-cloudy', text: t('Not a riding day: the flowers move to better days.') }
+            : ridePart
+              ? { icon: RIDE_ICON[wt.ride] ?? 'weather-cloudy', text: t('Only part of today is fit for a ride, so the plan asks for fewer flowers. The other days make up the difference.') }
+              : spell
+                ? { icon: 'weather-rainy', text: t('Rain is likely from about {from} to {to}. Head out before or after it.', { from: fmtClock(spell[0], 0), to: fmtClock(spell[1], 0) }) }
+                : null;
   const shownQuest = questOf(dash.req((existing?.leveledUp ? (existing.newLevel ?? baseLevel + 1) : baseLevel) + 1)?.task);
   const questBox = existing?.gameTaskToGo != null && shownQuest && shownQuest.kind !== 'seedling' ? <Logged icon={QUEST_ICON[shownQuest.kind]} value={existing.gameTaskToGo} label={questToGoLabel(shownQuest.kind)} color={c.leafDeep} /> : null;
 

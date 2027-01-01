@@ -4,11 +4,13 @@ import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, useColorScheme, View } from 'react-native';
 import { addDaysKey, fromKey, toKey, type DayKey } from '@/engine/dates';
+import { PRESETS } from '@/engine/climate';
 import { checkDifficulty } from '@/engine/difficulty';
 import { checkGoal } from '@/engine/goalCheck';
 import { fmt, fmtDate } from '@/engine/format';
 import { DEFAULT_RATES, RATE_KEYS, type RateKey } from '@/engine/rates';
 import type { ThresholdPreset } from '@/engine/types';
+import { rideHours } from '@/engine/weatherPlan';
 import { DifficultyPill, keptExtremeKey } from '@/features/shared/Difficulty';
 import { DeleteShotsToggle } from '@/features/shared/DeleteShots';
 import { EasyDays } from '@/features/shared/EasyDays';
@@ -350,12 +352,14 @@ export default function Settings() {
                 }))}
               />
               <T v="caption" soft>
+                {`${t('For your months:')} `}
                 {st.settings.preset === 'fair'
                   ? t('No rain at all and at least 11 hours of daylight.')
                   : st.settings.preset === 'all'
                     ? t('Up to 15mm of rain, 3cm of snow and 8 hours of daylight.')
                     : t('Up to 5mm of rain, 1cm of snow and 9.5 hours of daylight.')}
                 {st.seasonRates.some((r) => r.source === 'manual') ? ` ${t('Your hand-set months stay as they are.')}` : ''}
+                {` ${t('In the forecast, each day goes by its hours: {n} good hours of daylight make a full day, so a shower, a hot afternoon or a gusty hour takes only its share.', { n: rideHours(PRESETS[st.settings.preset]) })}`}
               </T>
             </View>
           </>

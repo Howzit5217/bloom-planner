@@ -23,5 +23,13 @@ export const cToF = (c: number) => (c * 9) / 5 + 32;
 /** °F to °C. */
 export const fToC = (f: number) => ((f - 32) * 5) / 9;
 
+/** Whole degrees in the chosen unit. An exact half goes to the even number, as in Skydial (72.5 is 72 in both). */
+export function wholeTemp(c: number, f: boolean): number {
+  const v = f ? cToF(c) : c;
+  const down = Math.floor(v);
+  // (Adding 0 turns -0 into 0.)
+  return (Math.abs(v - down - 0.5) < 1e-9 ? (down % 2 === 0 ? down : down + 1) : Math.round(v)) + 0;
+}
+
 /** A whole-degree reading in the chosen unit: "35°C", "95°F". */
-export const fmtTemp = (c: number, f: boolean) => `${Math.round(f ? cToF(c) : c)}°${f ? 'F' : 'C'}`;
+export const fmtTemp = (c: number, f: boolean) => `${wholeTemp(c, f)}°${f ? 'F' : 'C'}`;

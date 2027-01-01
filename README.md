@@ -76,10 +76,17 @@ The planner follows the game's actual leveling rules:
   and there's enough daylight. Pick *Fair weather*, *Normal* or *All weather* in Settings, or set
   each month by hand.
 - **Heat and the forecast.** Set the feels-like temperature (humidity and wind included) that's too hot
-  to walk far, and to ride. The next 16 days come from the Open-Meteo forecast: a day too hot, a
-  downpour, snow or a storm counts for less (some walking still happens; more with indoor walking),
-  and a day too wet, windy, cold or hot to ride gets no flowers. Further out, each month's share of
+  to walk far, and to ride. The next 16 days come from the Open-Meteo forecast: a day of
+  bad weather counts for less (some walking still happens; more with indoor walking), and one with next
+  to no good hours gets no riding flowers. Further out, each month's share of
   such days comes from the weather history. The good days carry the rest of the plan.
+- **Each forecast day goes by its hours.** An hour counts by its own rain, snow or storm (how hard and how
+  likely), wind and feels-like temperature, and a day is as good as its best six hours of daylight (eight
+  with *Fair weather*, four with *All weather*). So a shower, a hot afternoon or a gusty morning takes only
+  its share, a day that's bad all through still counts out, and a day of severe weather asks for no
+  flowers at all. (The weather history has only daily totals, so the months keep their daily rules.)
+- **The same weather as Skydial.** The app makes Skydial's own Open-Meteo request (plus a few fields and
+  days), every half hour, and shows its icon, high and chance of rain as they come.
 - **Ahead/behind** compares where you are with where the original plan put you, in days of the plan's
   own schedule.
 

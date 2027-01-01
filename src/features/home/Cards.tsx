@@ -8,8 +8,10 @@ import { stepsResetOnTheWay } from '@/engine/levels';
 import { isEasyDay } from '@/engine/rhythm';
 import { fmt, fmtDate, fmtHours, fmtShort, fmtWeekday, roundNice } from '@/engine/format';
 import type { Dashboard } from '@/engine/summary';
-import { cToF } from '@/engine/units';
-import { useApp, useTempF } from '@/store/app';
+import { wholeTemp } from '@/engine/units';
+import { SHOWN_CHANCE, weatherWord } from '@/engine/weatherWords';
+import { weatherIcon } from '@/features/shared/weatherIcon';
+import { useApp, useShownWeather, useTempF } from '@/store/app';
 import { useTheme } from '@/theme/theme';
 import { DIFFICULTIES, type Difficulty } from '@/engine/difficulty';
 import { DIFFICULTY_NAMES, DifficultyPill, difficultyColor } from '@/features/shared/Difficulty';
@@ -396,23 +398,6 @@ export function StreakCard({ dash }: { dash: Dashboard }) {
   );
 }
 
-/** The forecast's look for a day: what matters most for the plan first. */
-function dayIcon(d: Dashboard['week'][number], bikes: boolean): IconName {
-  const v = d.walk === 'good' && bikes && d.ride && d.ride !== 'good' ? d.ride : d.walk;
-  if (v === 'severe') return 'alert';
-  if (v === 'hot') return 'thermometer-high';
-  if (v === 'storm') return 'weather-lightning-rainy';
-  if (v === 'snow') return 'weather-snowy';
-  if (v === 'wet') return 'weather-pouring';
-  if (v === 'rain') return 'weather-rainy';
-  if (v === 'wind') return 'weather-windy';
-  if (v === 'cold') return 'snowflake';
-  if ((d.code ?? 0) >= 51) return 'weather-rainy';
-  if ((d.code ?? 0) >= 45) return 'weather-fog';
-  if ((d.code ?? 0) >= 2) return 'weather-partly-cloudy';
-  return 'weather-sunny';
-}
-
 const kNum = (n: number) => (n >= 9500 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k` : String(Math.round(n / 10) * 10));
 
 /** The week ahead: each day's weather and what the plan asks of it, so a lighter or heavier day makes sense. */
@@ -420,7 +405,10 @@ export function WeekCard({ dash }: { dash: Dashboard }) {
   const { c } = useTheme();
   const { t } = useT();
   const bikes = dash.rates.bikes;
-  const hasWeather = dash.week.some((d) => d.walk != null);
+  // The weather shown is the latest forecast, the same Skydial shows; the steps and flowers are the plan's.
+  const weather = useShownWeather();
+  const hasWeather = !!weather && dash.week.some((d) => weather.day[d.date]);
+  const anyRain = dash.week.some((d) => (weather?.day[d.date]?.precipChance ?? 0) >= SHOWN_CHANCE);
   const f = useTempF();
   const rhythm = useApp((s) => s.settings.plan);
   return (
@@ -428,7 +416,13 @@ export function WeekCard({ dash }: { dash: Dashboard }) {
       <T v="h3">{t('The Week Ahead')}</T>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {dash.week.map((d, i) => {
-          const poor = d.walk != null && d.walk !== 'good';
+          const w = weather?.day[d.date];
+          const why = weather?.why[d.date];
+          // What makes it a lighter day is in the alert color: its temperature, or its weather.
+          const verdict = why && why.walk === 'good' && bikes ? why.ride : why?.walk;
+          const temp = verdict === 'hot' || verdict === 'cold';
+          const poor = !!verdict && verdict !== 'good' && verdict !== 'dark' && !temp;
+          const chance = Math.round(w?.precipChance ?? 0);
           return (
             <View key={d.date} style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 6, borderRadius: 14, backgroundColor: i === 0 ? c.leafPale : 'transparent' }}>
               <T v="caption" soft={i !== 0} style={i === 0 ? { color: c.leafDeep, fontWeight: '800' } : undefined}>
@@ -442,17 +436,27 @@ export function WeekCard({ dash }: { dash: Dashboard }) {
               ) : (
                 <View style={{ height: 12 }} />
               )}
-              {hasWeather ? <Icon name={d.walk != null ? dayIcon(d, bikes) : 'minus'} size={22} color={poor ? c.alert : c.leafDeep} /> : null}
               {hasWeather ? (
-                <T v="caption" soft>
-                  {d.feels != null ? `${Math.round(f ? cToF(d.feels) : d.feels)}°` : ' '}
+                <View accessible accessibilityLabel={w ? weatherWord(w.code, t) : undefined}>
+                  <Icon name={weatherIcon(w?.code ?? null)} size={22} color={poor ? c.alert : c.leafDeep} />
+                </View>
+              ) : null}
+              {hasWeather ? (
+                <T v="caption" soft={!temp} color={temp ? c.alert : undefined}>
+                  {w?.tmax != null ? `${wholeTemp(w.tmax, f)}°` : ' '}
+                </T>
+              ) : null}
+              {/* The chance of rain, from 10% up. */}
+              {hasWeather && anyRain ? (
+                <T v="caption" color={c.rain} accessibilityLabel={chance >= SHOWN_CHANCE ? t('{n}% chance of rain', { n: chance }) : undefined}>
+                  {chance >= SHOWN_CHANCE ? `${chance}%` : ' '}
                 </T>
               ) : null}
               {d.logged ? <Icon name="check-circle" size={18} color={c.leaf} /> : null}
               <T v="smallBold" color={c.teal}>
                 {kNum(d.steps)}
               </T>
-              {d.flowers >= 1 || (bikes && d.ride != null) ? (
+              {d.flowers >= 1 || (bikes && w) ? (
                 <T v="caption" color={c.petalRed}>
                   {d.flowers >= 1 ? kNum(d.flowers) : '–'}
                 </T>

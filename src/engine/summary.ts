@@ -1,4 +1,3 @@
-import { severeOf, type SevereKind } from './severe';
 import { addDaysKey, daysBetween, type DayKey } from './dates';
 import { makeReq } from './levels';
 import {
@@ -23,8 +22,10 @@ import { questOf, type Quest } from './quest';
 import { MAX_STEPS_EVERY_DAY, MAX_STEPS_PER_DAY } from './goalCheck';
 import { timeCost, type TimeCost } from './timecost';
 import type { DayEntry, LevelState, LevelTable, Overrides, Profile, ReqFn, Requirement, ResolvedRates } from './types';
-import type { DayVerdict, ForecastWeights } from './weatherPlan';
+import type { DayWhy, ForecastWeights } from './weatherPlan';
 
+/** A day at least this much of a full one counts as good for walking or riding. */
+const GOOD_DAY = 0.5;
 /** How many days back Home's recent strip looks, today included. */
 const RECENT_DAYS = 14;
 
@@ -74,9 +75,9 @@ export interface Dashboard {
   /** At the top level: progress toward the user's own steps-and-flowers goal, when one is set. */
   custom: CustomProgress | null;
   /** The next 7 days: what the plan asks of each, and the forecast for it when there is one. */
-  week: Array<{ date: DayKey; steps: number; flowers: number; logged: boolean; walk: DayVerdict | null; ride: DayVerdict | null; feels: number | null; code: number | null; severe: SevereKind[] }>;
+  week: Array<{ date: DayKey; steps: number; flowers: number; logged: boolean }>;
   /** What the forecast says about today, and how many of the next 7 days are good (null without a forecast). */
-  weather: { today: { walk: DayVerdict; ride: DayVerdict } | null; walkGood: number; rideGood: number; days: number } | null;
+  weather: { today: DayWhy | null; walkGood: number; rideGood: number; days: number } | null;
   goal: { level: number; date: DayKey; levelsToGo: number; daysLeft: number };
   plan: Plan;
   baseline: Plan;
@@ -234,19 +235,16 @@ export function computeDashboard({ table, overrides, profile, entries, seasonRat
       phase === 'active' && plan.status === 'ok'
         ? Array.from({ length: 7 }, (_, i) => {
             const date = addDaysKey(today, i);
-            const f = forecast?.day[date] ?? null;
-            const why = forecast?.why[date] ?? null;
-            const severe = f ? severeOf(f) : [];
-            if (date === today && todayEntry) return { date, steps: todayEntry.steps, flowers: todayEntry.flowers, logged: true, walk: why?.walk ?? null, ride: why?.ride ?? null, feels: f?.feelsMax ?? null, code: f?.code ?? null, severe };
+            if (date === today && todayEntry) return { date, steps: todayEntry.steps, flowers: todayEntry.flowers, logged: true };
             const p = plannedForDay(plan, daysBetween(planStart, date));
-            return { date, steps: p.steps, flowers: p.expectedFlowers, logged: false, walk: why?.walk ?? null, ride: why?.ride ?? null, feels: f?.feelsMax ?? null, code: f?.code ?? null, severe };
+            return { date, steps: p.steps, flowers: p.expectedFlowers, logged: false };
           })
         : [],
     weather: (() => {
       if (!forecast) return null;
       const week = Array.from({ length: 7 }, (_, i) => forecast.why[addDaysKey(today, i)]).filter(Boolean);
       if (!week.length) return null;
-      return { today: forecast.why[today] ?? null, walkGood: week.filter((d) => d.walk === 'good').length, rideGood: week.filter((d) => d.ride === 'good').length, days: week.length };
+      return { today: forecast.why[today] ?? null, walkGood: week.filter((d) => d.walkShare >= GOOD_DAY).length, rideGood: week.filter((d) => d.rideShare >= GOOD_DAY).length, days: week.length };
     })(),
     quest: (() => {
       const q = next ? questOf(next.task) : null;

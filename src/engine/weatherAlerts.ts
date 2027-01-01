@@ -2,7 +2,9 @@
 // gets high (wear sunscreen), a heads-up an hour before rain, and the evening before a stormy, snowy,
 // too hot or too cold day. Pure: the caller fetches the forecast, schedules the result, and says how
 // temperatures and times read.
+import { isWetHour } from './hours';
 import { severeName, severeOf } from './severe';
+import { weatherWord } from './weatherWords';
 import { addDaysKey, type DayKey } from './dates';
 import type { TempLimits } from './climate';
 
@@ -67,9 +69,6 @@ export interface WeatherAlert {
 /** High from 6 (wear sunscreen), very high from 8 (the WHO's bands). */
 export const UV_HIGH = 6;
 export const UV_VERY_HIGH = 8;
-/** Rain this likely (%) and this much in the hour (mm) is rain on the way. */
-const RAIN_CHANCE = 60;
-const RAIN_MM = 0.3;
 /** More snow than this (cm) is worth a heads-up. */
 const SNOW_CM = 2;
 /** Rain alerts only for waking hours. */
@@ -84,18 +83,6 @@ export interface AlertText {
   temp: (celsius: number) => string;
   /** A time of day ("3:00 PM", "15:00"). */
   clock: (hour: number, minute: number) => string;
-}
-
-/** The forecast's weather in a word (from the WMO code). */
-export function weatherWord(code: number | null, t: AlertText['t']): string {
-  if (code == null) return t('Mixed');
-  if (code >= 95) return t('Stormy');
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return t('Snowy');
-  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return t('Rainy');
-  if (code === 45 || code === 48) return t('Foggy');
-  if (code === 3) return t('Cloudy');
-  if (code === 1 || code === 2) return t('Partly Cloudy');
-  return t('Sunny');
 }
 
 const hourOf = (time: string) => Number(time.slice(11, 13));
@@ -153,7 +140,7 @@ export function planWeatherAlerts(args: { prefs: WeatherAlertPrefs; forecast: Al
     if (prefs.rain) {
       const wet = hours.find((h) => {
         const hr = hourOf(h.time);
-        return hr >= DAY_FROM && hr <= DAY_TO && (h.precipChance ?? 0) >= RAIN_CHANCE && (h.precip ?? 0) >= RAIN_MM;
+        return hr >= DAY_FROM && hr <= DAY_TO && isWetHour({ code: h.code, chance: h.precipChance });
       });
       if (wet) {
         const at = hourOf(wet.time);
@@ -181,7 +168,7 @@ export function planWeatherAlerts(args: { prefs: WeatherAlertPrefs; forecast: Al
       const alert = (kind: WeatherAlertKind, title: string, body: string) => push({ date: evening, hour: EVENING_HOUR, minute: 0, kind, title, body });
       const severe = severeOf(day);
       if (severe.length) alert('severe', t('Severe Weather Tomorrow'), t('{what} in the forecast for tomorrow. Stay safe: the plan asks for very little that day.', { what: severeName(severe[0], t) }));
-      else if (storm) alert('storm', t('Storms Tomorrow'), t('Storms are forecast tomorrow. The plan already asks for less, so take it easy.'));
+      else if (storm) alert('storm', t('Storms Tomorrow'), t('Storms are forecast tomorrow. Stay in while they pass.'));
       else if (snow) alert('snow', t('Snow Tomorrow'), t('Snow is forecast tomorrow. Dress warm and watch your step.'));
       else if (heat) alert('heat', t('Hot Day Tomorrow'), t('Tomorrow feels like {temp}. Walk early or late, and bring water.', { temp: temp(day.feelsMax!) }));
       else if (cold) alert('cold', t('Cold Day Tomorrow'), t('Tomorrow feels like {temp}. Bundle up for your walk.', { temp: temp(day.feelsMax!) }));

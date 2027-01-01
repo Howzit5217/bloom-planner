@@ -1,4 +1,5 @@
-import { DEFAULT_WEATHER_ALERTS, planWeatherAlerts, weatherWord, type AlertDay, type AlertForecast, type AlertHour } from '../weatherAlerts';
+import { DEFAULT_WEATHER_ALERTS, planWeatherAlerts, type AlertDay, type AlertForecast, type AlertHour } from '../weatherAlerts';
+import { weatherWord } from '../weatherWords';
 
 const fill = (s: string, p?: Record<string, string | number>) => (p ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in p ? String(p[k]) : m)) : s);
 const text = { t: fill, temp: (c: number) => `${Math.round(c)}°C`, clock: (h: number, m: number) => `${h}:${String(m).padStart(2, '0')}` };
@@ -24,7 +25,7 @@ describe('weather alerts', () => {
     const out = plan({ days: [day(TODAY, { uvMax: 7.4, tmax: 27, tmin: 15, precipChance: 20 }), day(TOMORROW)], hours: [...hours(TODAY), ...hours(TOMORROW)] });
     const forecasts = out.filter((a) => a.kind === 'forecast');
     expect(forecasts.map((a) => a.date)).toEqual([TODAY, TOMORROW]);
-    expect(forecasts[0]).toMatchObject({ hour: 7, minute: 30, title: 'Today: Partly Cloudy', body: 'High 27°C, low 15°C. Rain 20%. UV 7: wear sunscreen.' });
+    expect(forecasts[0]).toMatchObject({ hour: 7, minute: 30, title: 'Today: Mostly Sunny', body: 'High 27°C, low 15°C. Rain 20%. UV 7: wear sunscreen.' });
     expect(forecasts[1].body).toBe('High 22°C, low 12°C. Rain 10%. UV 3.');
   });
 
@@ -36,7 +37,7 @@ describe('weather alerts', () => {
   });
 
   it('says an hour before likely rain in the waking day, but not for rain at night', () => {
-    const wet = (h: number) => (h === 3 || h === 15 ? { precipChance: 80, precip: 2 } : {});
+    const wet = (h: number) => (h === 3 || h === 15 ? { precipChance: 80, precip: 2, code: 61 } : {});
     const out = plan({ days: [day(TODAY), day(TOMORROW)], hours: [...hours(TODAY, wet), ...hours(TOMORROW)] });
     const rain = out.filter((a) => a.kind === 'rain');
     expect(rain).toHaveLength(1);
@@ -69,6 +70,6 @@ describe('weather alerts', () => {
   });
 
   it('names the weather in a word', () => {
-    expect([0, 2, 3, 45, 61, 73, 95, null].map((c) => weatherWord(c, fill))).toEqual(['Sunny', 'Partly Cloudy', 'Cloudy', 'Foggy', 'Rainy', 'Snowy', 'Stormy', 'Mixed']);
+    expect([0, 1, 2, 3, 45, 51, 61, 63, 73, 80, 95, 96, null].map((c) => weatherWord(c, fill))).toEqual(['Sunny', 'Mostly Sunny', 'Partly Cloudy', 'Cloudy', 'Fog', 'Light Drizzle', 'Light Rain', 'Rain', 'Snow', 'Light Showers', 'Thunderstorms', 'Thunderstorms With Hail', 'Cloudy']);
   });
 });

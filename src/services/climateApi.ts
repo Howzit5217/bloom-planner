@@ -1,6 +1,7 @@
 import { subDays, subYears } from 'date-fns';
 import { buildHistograms, type ClimateCache, type ClimateDay } from '@/engine/climate';
 import { toKey } from '@/engine/dates';
+import { dayHours, type HourWeather } from '@/engine/hours';
 import type { AlertForecast } from '@/engine/weatherAlerts';
 import type { ForecastWeatherDay } from '@/engine/weatherPlan';
 
@@ -113,6 +114,60 @@ export async function fetchClimate(latitude: number, longitude: number, timezone
   }
 }
 
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+/** The weather is asked for again after this long, as in Skydial. */
+export const WEATHER_FRESH = 30 * 60_000;
+/** Without a connection, the last answer stands in for this long, as in Skydial. */
+export const WEATHER_KEPT = 6 * 3600_000;
+
+/**
+ * The weather at a place: now, hour by hour and day by day. It's Skydial's own request (Open-Meteo's
+ * best forecast for the place, its coordinates to two decimals, the place's own time), with a few more
+ * fields and days for the plan, so both apps show the same weather. One answer serves the whole app
+ * for half an hour: the sky, the week ahead, the plan and the notifications never disagree.
+ */
+const WEATHER_FIELDS =
+  '&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,cloud_cover,snow_depth,visibility' +
+  '&hourly=weather_code,apparent_temperature,precipitation_probability,precipitation,is_day,wind_speed_10m,wind_gusts_10m,uv_index' +
+  '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,snowfall_sum,wind_gusts_10m_max,uv_index_max' +
+  ',apparent_temperature_max,apparent_temperature_min,wind_speed_10m_max,relative_humidity_2m_mean,daylight_duration' +
+  '&forecast_days=16&timezone=auto';
+
+let answer: { key: string; at: number; json: any } | null = null;
+let asking: { key: string; json: Promise<any> } | null = null;
+
+async function weatherAt(latitude: number, longitude: number): Promise<any> {
+  const key = `latitude=${latitude.toFixed(2)}&longitude=${longitude.toFixed(2)}`;
+  const age = answer?.key === key ? Date.now() - answer.at : Infinity;
+  if (age < WEATHER_FRESH) return answer!.json;
+  // Asked for from several places at once (the app opening): one request for all of them.
+  if (asking?.key !== key) {
+    const json = getJson(`https://api.open-meteo.com/v1/forecast?${key}${WEATHER_FIELDS}`, 12000).then((j) => {
+      if (!Array.isArray(j?.daily?.time) || !Array.isArray(j?.hourly?.time)) throw new ClimateError('No forecast');
+      answer = { key, at: Date.now(), json: j };
+      return j;
+    });
+    asking = { key, json };
+    const done = () => {
+      if (asking?.json === json) asking = null;
+    };
+    json.then(done, done);
+  }
+  try {
+    return await asking!.json;
+  } catch (e) {
+    if (answer?.key === key && Date.now() - answer.at < WEATHER_KEPT) return answer.json;
+    throw e;
+  }
+}
+
+/** For tests: as if the app had just started. */
+export const forgetWeather = () => {
+  answer = null;
+  asking = null;
+};
+
 export interface ForecastDay {
   date: string;
   precipitation: number;
@@ -123,16 +178,10 @@ export interface ForecastDay {
   daylight: number;
 }
 
-/** Short forecast for the "good day for a ride" nudge. */
-export async function fetchForecast(latitude: number, longitude: number, timezone: string): Promise<ForecastDay[]> {
-  const url =
-    `https://api.open-meteo.com/v1/forecast?latitude=${latitude.toFixed(4)}&longitude=${longitude.toFixed(4)}` +
-    `&daily=precipitation_sum,precipitation_probability_max,snowfall_sum,temperature_2m_max,wind_speed_10m_max,daylight_duration` +
-    `&timezone=${encodeURIComponent(timezone || 'auto')}&forecast_days=3`;
-  const json = await getJson(url, 10000);
-  const d = json?.daily;
-  if (!d || !Array.isArray(d.time)) return [];
-  return d.time.map((t: string, i: number) => ({
+/** The next three days, for the "good day for a ride" nudge. */
+export async function fetchForecast(latitude: number, longitude: number): Promise<ForecastDay[]> {
+  const d = (await weatherAt(latitude, longitude)).daily;
+  return d.time.slice(0, 3).map((t: string, i: number) => ({
     date: t,
     precipitation: d.precipitation_sum?.[i] ?? 0,
     precipitationChance: d.precipitation_probability_max?.[i] ?? 0,
@@ -148,19 +197,12 @@ export async function fetchForecast(latitude: number, longitude: number, timezon
  * they feel), rain and its chance, snow, gusts and the UV index at its highest; and hour by hour, the
  * chance of rain, how much, the UV index and the weather. Times are the place's own clock.
  */
-export async function fetchAlertForecast(latitude: number, longitude: number, timezone: string): Promise<AlertForecast> {
-  const url =
-    `https://api.open-meteo.com/v1/forecast?latitude=${latitude.toFixed(2)}&longitude=${longitude.toFixed(2)}` +
-    `&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,precipitation_probability_max,snowfall_sum,wind_gusts_10m_max,uv_index_max` +
-    `&hourly=precipitation_probability,precipitation,uv_index,weather_code` +
-    `&timezone=${encodeURIComponent(timezone || 'auto')}&forecast_days=3`;
-  const json = await getJson(url, 12000);
-  const d = json?.daily;
-  const h = json?.hourly;
-  if (!d || !Array.isArray(d.time) || !h || !Array.isArray(h.time)) throw new ClimateError('No forecast');
-  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+export async function fetchAlertForecast(latitude: number, longitude: number): Promise<AlertForecast> {
+  const json = await weatherAt(latitude, longitude);
+  const d = json.daily;
+  const h = json.hourly;
   return {
-    days: d.time.map((date: string, i: number) => ({
+    days: d.time.slice(0, 3).map((date: string, i: number) => ({
       date,
       code: num(d.weather_code?.[i]),
       tmax: num(d.temperature_2m_max?.[i]),
@@ -173,7 +215,7 @@ export async function fetchAlertForecast(latitude: number, longitude: number, ti
       gusts: num(d.wind_gusts_10m_max?.[i]),
       uvMax: num(d.uv_index_max?.[i]),
     })),
-    hours: h.time.map((time: string, i: number) => ({
+    hours: h.time.slice(0, 72).map((time: string, i: number) => ({
       time,
       precipChance: num(h.precipitation_probability?.[i]),
       precip: num(h.precipitation?.[i]),
@@ -185,8 +227,7 @@ export async function fetchAlertForecast(latitude: number, longitude: number, ti
 
 /** The weather right now, for the backdrop's sky. Two decimals (about 1 km) is plenty for a sky. */
 export async function fetchCurrentWeather(latitude: number, longitude: number): Promise<{ code: number; cloudCover: number | null; snowDepth: number | null; wind: number | null; visibility: number | null }> {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude.toFixed(2)}&longitude=${longitude.toFixed(2)}&current=weather_code,cloud_cover,snow_depth,wind_speed_10m,visibility&timezone=auto`;
-  const json = await getJson(url, 10000);
+  const json = await weatherAt(latitude, longitude);
   const cur = json?.current;
   if (!cur || typeof cur.weather_code !== 'number') throw new ClimateError('No current weather');
   const n = (v: unknown) => (typeof v === 'number' ? v : null);
@@ -216,18 +257,29 @@ export async function fetchTownSize(name: string, latitude: number, longitude: n
 }
 
 /**
- * The next 16 days, for planning around the weather: feels-like high (humidity and wind in it),
- * rain and its chance, snow, wind and gusts, humidity, daylight and the weather code.
+ * The next 16 days, for the plan and the week ahead: feels-like high (humidity and wind in it), high,
+ * rain and its chance, snow, wind and gusts, humidity, daylight, the weather code, and the day's hours.
  */
-export async function fetchPlanForecast(latitude: number, longitude: number, timezone: string): Promise<ForecastWeatherDay[]> {
-  const url =
-    `https://api.open-meteo.com/v1/forecast?latitude=${latitude.toFixed(2)}&longitude=${longitude.toFixed(2)}` +
-    `&daily=apparent_temperature_max,temperature_2m_max,precipitation_sum,precipitation_probability_max,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max,relative_humidity_2m_mean,daylight_duration,weather_code` +
-    `&timezone=${encodeURIComponent(timezone || 'auto')}&forecast_days=16`;
-  const json = await getJson(url, 12000);
-  const d = json?.daily;
-  if (!d || !Array.isArray(d.time)) throw new ClimateError('No forecast');
-  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+export async function fetchPlanForecast(latitude: number, longitude: number): Promise<ForecastWeatherDay[]> {
+  const json = await weatherAt(latitude, longitude);
+  const d = json.daily;
+  const h = json.hourly;
+  const hoursOf = new Map<string, HourWeather[]>();
+  h.time.forEach((time: string, i: number) => {
+    const date = time.slice(0, 10);
+    const list = hoursOf.get(date) ?? [];
+    list.push({
+      hour: Number(time.slice(11, 13)),
+      code: num(h.weather_code?.[i]),
+      chance: num(h.precipitation_probability?.[i]),
+      mm: num(h.precipitation?.[i]),
+      light: h.is_day?.[i] === 1,
+      wind: num(h.wind_speed_10m?.[i]),
+      gusts: num(h.wind_gusts_10m?.[i]),
+      feels: num(h.apparent_temperature?.[i]),
+    });
+    hoursOf.set(date, list);
+  });
   return d.time.map((date: string, i: number) => ({
     date,
     feelsMax: num(d.apparent_temperature_max?.[i]),
@@ -240,5 +292,6 @@ export async function fetchPlanForecast(latitude: number, longitude: number, tim
     humidity: num(d.relative_humidity_2m_mean?.[i]),
     daylight: num(d.daylight_duration?.[i]),
     code: num(d.weather_code?.[i]),
+    hours: dayHours(hoursOf.get(date) ?? []),
   }));
 }

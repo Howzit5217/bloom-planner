@@ -45,6 +45,8 @@ export interface Palette {
   gold: string;
   goldDeep: string;
   teal: string;
+  /** The chance of rain. */
+  rain: string;
   scrim: string;
   divider: string;
   /** Quiet grey tiles, like the intro's back button. */
@@ -90,6 +92,7 @@ export const light: Palette = {
   gold: '#F2B530',
   goldDeep: '#B8740C',
   teal: '#22A88E',
+  rain: '#2F74B0',
   scrim: 'rgba(36,31,24,0.45)',
   divider: 'rgba(58,50,38,0.08)',
   tile: '#E7E2D9',
@@ -135,6 +138,7 @@ export const dark: Palette = {
   gold: '#E0A72E',
   goldDeep: '#93600E',
   teal: '#3DB79D',
+  rain: '#82B6E4',
   scrim: 'rgba(0,0,0,0.55)',
   divider: 'rgba(242,234,218,0.08)',
   tile: '#3A342C',
