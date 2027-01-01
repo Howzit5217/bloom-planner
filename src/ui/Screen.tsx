@@ -21,6 +21,7 @@ import { TAB_BAR_SPACE } from './TabBar';
 import { TAB_FADE_MS, TAB_ORDER, tabMove } from './tabMotion';
 import { useGlide } from './glide';
 import { PageFocusProvider } from './idle';
+import { sheetUp } from './sheetLayer';
 import { useT } from '@/i18n';
 
 /** Whether the app has shown its first page yet (that one doesn't slide in). */
@@ -301,6 +302,8 @@ export function Screen({ children, backdrop = 'paper', onRefresh, header, bottom
       });
     };
     const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', (e) => {
+      // A sheet's box is being typed in: the page behind it stays put.
+      if (sheetUp()) return;
       setKeyboard(e.endCoordinates.height);
       // Once the room below is laid out, the box moves up.
       setTimeout(() => reveal(e.endCoordinates.screenY), 60);

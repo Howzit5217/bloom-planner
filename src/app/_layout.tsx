@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { MAX_APP_WIDTH } from '@/ui/layout';
 import { WorldBackdrop } from '@/ui/Screen';
+import { SheetLayer, useSheetUp } from '@/ui/sheetLayer';
 import { HomeScreenOnly } from '@/features/shared/HomeScreenOnly';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
@@ -68,6 +69,7 @@ function Root() {
   useT();
   const profile = useApp((s) => s.profile);
   const loadError = useApp((s) => s.loadError);
+  const covered = useSheetUp();
   // The web app reloads into a newer version when it comes back to the screen.
   useWebAutoUpdate();
   useEffect(() => {
@@ -83,7 +85,8 @@ function Root() {
       {wide ? <WorldBackdrop /> : null}
       <HomeScreenOnly>
         {profile ? <Housekeeping /> : null}
-        <View style={{ flex: 1, width: '100%', maxWidth: MAX_APP_WIDTH, backgroundColor: wide ? 'transparent' : c.canvas, overflow: 'hidden' }}>
+        {/* Under a sheet, the page is out of a screen reader's reach. */}
+        <View importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'} style={{ flex: 1, width: '100%', maxWidth: MAX_APP_WIDTH, backgroundColor: wide ? 'transparent' : c.canvas, overflow: 'hidden' }}>
           {/* The navigators' own background: the app's cream, or clear over the wide-screen meadow. */}
           <NavigationTheme value={{ ...DefaultTheme, colors: { ...DefaultTheme.colors, background: wide ? 'transparent' : c.canvas, card: c.canvas } }}>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: wide ? 'transparent' : c.canvas }, animation: 'fade' }}>
@@ -100,6 +103,7 @@ function Root() {
             </Stack>
           </NavigationTheme>
         </View>
+        <SheetLayer />
         <CelebrationHost />
         {/* Portrait only: an iPhone's home-screen app turned sideways asks to be turned back. */}
         <PortraitOnly />

@@ -120,6 +120,9 @@ download it automatically.
   service turns the coordinates into a place name.
 - Screenshots are read on your device and never sent. The web app gets its text reader (Tesseract) from
   jsDelivr the first time you read one, and jsDelivr sees your internet address as any website does.
+- With Delete Screenshots After Logging on (Android 12 on, off until you turn it on), the screenshot a day is
+  logged from is deleted. It uses Android's media management permission, which you allow in Android's own
+  settings, and only ever deletes the screenshot that was just read.
 - The update check downloads two public files from this GitHub repository. Nothing about you is sent.
 
 ## Development
